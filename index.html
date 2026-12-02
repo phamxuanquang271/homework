@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài tập về nhà</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0f1b24;--night2:#182a36;--slate:#1f5b57;--slate2:#17484a;--gilt:#c9962f;--gilt2:#f1d58a;--paper:#f4ecdb;--paper2:#eadfc4;--card:#fbf6ea;--ink:#17232b;--muted:#6a6252;--ok:#2f7d4f;--bad:#b3372c;--line:#ddd0b2;
+  --pix:'Silkscreen',ui-monospace,monospace;--serif:'Newsreader',Georgia,serif;--ui:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+header{background:var(--night);color:#f4ecdb;border-bottom:2px solid var(--gilt)}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.brand{font-family:var(--pix);font-size:12px;color:var(--gilt2);letter-spacing:.08em}
+.who{margin-left:auto;font-size:14px;color:#d9d0bd;text-align:right}
+.who button{background:none;border:0;color:var(--gilt2);text-decoration:underline;padding:0;font-size:13.5px}
+main{max-width:760px;margin:0 auto;padding:22px 16px 80px}
+h1,h2,h3{font-family:var(--serif);margin:0}
+h1{font-size:32px;line-height:1.15}h2{font-size:22px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+.form{max-width:440px;margin:30px auto;display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+input[type=text]{font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid #cbbd9c;border-radius:10px;background:#fffdf6}
+input.code{font-family:var(--pix);font-size:22px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.btn{background:var(--slate);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:15.5px}
+.btn:hover{background:var(--slate2)}.btn:disabled{opacity:.55}
+.btn.alt{background:transparent;color:var(--slate);border:1.5px solid var(--slate)}
+.err{min-height:20px;font-size:14px;color:var(--bad)}
+.muted{color:var(--muted);font-size:14px}
+.sub{color:var(--muted);margin:6px 0 0}
+.stats{display:flex;gap:10px;margin:16px 0 4px;flex-wrap:wrap}
+.stats div{flex:1;min-width:120px;background:var(--night2);color:#f4ecdb;border-radius:12px;padding:10px 14px}
+.stats b{display:block;font-size:26px;color:var(--gilt2);line-height:1.1}.stats span{font-size:13px;color:#cfc6b2}
+.hw{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gilt);border-radius:14px;padding:14px 16px;margin-bottom:10px;text-decoration:none;color:inherit}
+.hw:hover{background:#fffaf0}
+.hw.late{border-left-color:var(--bad)}
+.hw.done{border-left-color:var(--ok);opacity:.92}
+.hw .ic{font-size:28px;width:36px;text-align:center;flex:none}
+.hw .bd{flex:1;min-width:0}
+.hw .t{font-weight:700;font-size:17px}
+.hw .m{font-size:13.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.hw .m .late{color:var(--bad);font-weight:700}
+.hw .note{font-size:14px;background:#fff3cf;border-radius:8px;padding:4px 10px;margin-top:6px;display:inline-block}
+.prog{height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--slate);border-radius:99px}
+.hw.done .prog i{background:var(--ok)}
+.hw .go{flex:none;font-weight:700;color:var(--slate);font-size:14.5px;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:26px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.cls{font-family:var(--pix);font-size:11px;color:var(--gilt);letter-spacing:.1em}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand">BÀI TẬP VỀ NHÀ</div><div class="who" id="who"></div></div></header>
+<main id="app"><div class="card">Đang kết nối…</div></main>
+<script>
+window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};
+</script>
+<script type="module">
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app=$('#app');
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+
+const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+const {initializeApp}=await import(B+'firebase-app.js');
+const A=await import(B+'firebase-auth.js');
+const F=await import(B+'firebase-firestore.js');
+const fbApp=initializeApp(window.__FB);const auth=A.getAuth(fbApp),db=F.getFirestore(fbApp);
+const D=(c,id)=>F.doc(db,c,id);
+
+/* Dữ liệu (dùng luật sẵn có): hw_board/c_<MÃ> = lớp do giáo viên tạo {name, assign:[…]};
+   hw_board/<uid> = học sinh {name, cls:<MÃ>, done:<số bài xong>, …}; tiến độ từng bài đọc ở <bài>_board/<uid>. */
+const HW={
+  async me(uid){const s=await F.getDoc(D('hw_board',uid));return s.exists()?s.data():null},
+  async cls(code){if(!code)return null;const s=await F.getDoc(D('hw_board','c_'+code));return s.exists()?s.data():null},
+  async save(uid,d){await F.setDoc(D('hw_board',uid),{name:d.name,cls:d.cls,score:0,answered:0,done:Math.min(100,d.done|0),mode:d.mode,updated:F.serverTimestamp()})},
+  async lesson(pfx,uid){const s=await F.getDoc(D(pfx+'_board',uid));return s.exists()?(s.data().answered|0):0},
+};
+window.__HW=HW;
+
+let USER=null,PROFILE=null,BUSY=false;  // BUSY: đang đăng nhập từ nút bấm, bỏ qua sự kiện tự động
+A.onAuthStateChanged(auth,async u=>{
+  if(BUSY)return;USER=u;
+  if(!u){PROFILE=null;who();login();return}
+  try{PROFILE=await HW.me(u.uid)}catch(e){PROFILE=null}
+  const hm=LS.get('hw:me');
+  if(!PROFILE&&hm&&hm.uid===u.uid)PROFILE={name:hm.name,cls:'',mode:hm.mode};
+  if(!PROFILE){login(u);return}
+  share();who();
+  if(!PROFILE.cls){join();return}
+  home();
+});
+function who(){
+  $('#who').innerHTML=PROFILE&&USER?`👤 ${esc(PROFILE.name)}<br><button id="out">${USER.isAnonymous?'Đổi người dùng':'Đăng xuất'}</button>`:'';
+  if($('#out'))$('#out').onclick=async()=>{
+    if(USER.isAnonymous&&!confirm('Bạn đang dùng tên trên máy này. Đổi người dùng thì lần sau sẽ không vào lại được tài khoản này. Tiếp tục?'))return;
+    localStorage.removeItem('hw:me');await A.signOut(auth)};
+}
+/* cho các trang bài đọc biết ai đang đăng nhập (cùng tên miền), để khỏi hỏi tên lại */
+function share(){LS.set('hw:me',{name:PROFILE.name,mode:PROFILE.mode,uid:USER.uid})}
+
+function loginErr(e){const c=(e&&e.code)||'';
+  if(c.includes('popup-closed')||c.includes('cancelled'))return 'Cửa sổ đăng nhập Google đã bị đóng trước khi xong. Thử lại nhé.';
+  if(c.includes('popup-blocked'))return 'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.';
+  if(c.includes('unauthorized-domain'))return 'Trang này chưa được phép đăng nhập. Báo thầy/cô nhé.';
+  if(c.includes('operation-not-allowed'))return 'Cách đăng nhập này đang tắt. Hãy dùng cách còn lại.';
+  return 'Chưa kết nối được (kiểm tra mạng) rồi thử lại.'}
+
+/* 1. Ghi tên + đăng nhập */
+function login(u){
+  const hm=LS.get('hw:me');
+  app.innerHTML=`<div class="card form"><h1>Chào bạn! 👋</h1><p class="sub">Ghi tên để xem bài tập thầy/cô giao cho bạn.</p>
+    <label>Họ và tên<input type="text" id="nm" maxlength="40" placeholder="VD: Nguyễn Minh Anh" autocomplete="name" value="${esc(hm&&hm.name||'')}"></label>
+    <div class="err" id="err"></div>
+    <button class="btn" id="g">Đăng nhập Google <span style="font-weight:500;opacity:.85">(giữ bài trên mọi máy)</span></button>
+    <button class="btn alt" id="a">Chỉ dùng tên trên máy này</button></div>`;
+  const val=()=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');if(n.length<2){$('#err').textContent='Hãy nhập họ tên của bạn.';return null}return n};
+  $('#nm').focus();
+  $('#g').onclick=async()=>{const n=val();if(!n)return;$('#err').textContent='Đang mở cửa sổ đăng nhập…';BUSY=true;
+    try{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+      const x=(await A.signInWithPopup(auth,p)).user;await afterLogin(x,n,'google')}catch(e){$('#err').textContent=loginErr(e)}finally{BUSY=false}};
+  $('#a').onclick=async()=>{const n=val();if(!n)return;$('#err').textContent='Đang lưu…';BUSY=true;
+    try{const x=u&&u.isAnonymous?u:(await A.signInAnonymously(auth)).user;await afterLogin(x,n,'anon')}catch(e){$('#err').textContent=loginErr(e)}finally{BUSY=false}};
+}
+async function afterLogin(u,name,mode){
+  USER=u;let old=null;try{old=await HW.me(u.uid)}catch(e){}
+  PROFILE={name,cls:old&&old.cls||'',mode,done:old&&old.done||0};
+  share();who();
+  if(old)await HW.save(u.uid,PROFILE).catch(()=>{});
+  PROFILE.cls?home():join();
+}
+
+/* 2. Vào lớp bằng mã */
+function join(){
+  app.innerHTML=`<div class="card form"><h1>Vào lớp</h1><p class="sub">Nhập <b>mã lớp</b> thầy/cô đã gửi cho bạn.</p>
+    <label>Mã lớp<input type="text" class="code" id="cd" maxlength="8" placeholder="ABC123" autocomplete="off" value="${esc(qCode)}"></label>
+    <div class="err" id="err"></div><button class="btn" id="go">Vào lớp</button></div>`;
+  const go=async()=>{const code=$('#cd').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(code.length<4){$('#err').textContent='Mã lớp chưa đúng.';return}
+    $('#err').textContent='Đang kiểm tra…';$('#go').disabled=true;
+    try{const c=await HW.cls(code);if(!c){$('#err').textContent='Không tìm thấy lớp có mã này. Kiểm tra lại với thầy/cô nhé.';$('#go').disabled=false;return}
+      PROFILE.cls=code;await HW.save(USER.uid,PROFILE);home()}
+    catch(e){$('#err').textContent='Chưa vào lớp được: '+(e.code||e.message);$('#go').disabled=false}};
+  $('#go').onclick=go;$('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('#cd').focus();
+}
+
+/* 3. Danh sách bài */
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const parseDay=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y?new Date(y,m-1,d):null};
+const DOW=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+function dueText(a,done){
+  const d=parseDay(a.due);if(!d)return {txt:'Không có hạn',late:false};
+  const left=Math.round((d-today())/864e5),base=`Hạn: ${DOW[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+  if(done)return {txt:base,late:false};
+  if(left<0)return {txt:`${base} · quá hạn ${-left} ngày`,late:true};
+  return {txt:base+(left===0?' · hôm nay':left===1?' · còn 1 ngày':` · còn ${left} ngày`),late:false};
+}
+let loading=false;
+async function home(){
+  if(loading)return;loading=true;
+  if(!app.querySelector('.stats'))app.innerHTML='<div class="card">Đang tải bài tập…</div>';
+  try{
+    const c=await HW.cls(PROFILE.cls);
+    if(!c){PROFILE.cls='';await HW.save(USER.uid,PROFILE).catch(()=>{});app.innerHTML='';join();$('#err').textContent='Lớp cũ không còn nữa. Nhập mã lớp mới nhé.';return}
+    const list=(c.assign||[]).slice();
+    const got={};await Promise.all([...new Set(list.map(a=>a.lesson))].map(async p=>{try{got[p]=await HW.lesson(p,USER.uid)}catch(e){got[p]=0}}));
+    const rows=list.map(a=>{const n=Math.min(got[a.lesson]||0,a.total||0),done=a.total>0&&n>=a.total;return {...a,n,done,pct:a.total?Math.round(n*100/a.total):0}});
+    const todo=rows.filter(r=>!r.done).sort((x,y)=>String(x.due||'9').localeCompare(String(y.due||'9')));
+    const done=rows.filter(r=>r.done);
+    const late=todo.filter(r=>dueText(r).late).length;
+    if((PROFILE.done|0)!==done.length){PROFILE.done=done.length;HW.save(USER.uid,PROFILE).catch(()=>{})}
+    const card=r=>{const d=dueText(r,r.done);
+      return `<a class="hw ${r.done?'done':d.late?'late':''}" href="${esc(r.url)}" data-l="${esc(r.lesson)}">
+        <div class="ic">${r.done?'✅':r.kind==='unit'?'📗':'📖'}</div>
+        <div class="bd"><div class="t">${esc(r.title)}</div>
+          <div class="m"><span class="${d.late?'late':''}">${esc(d.txt)}</span><span>${r.n}/${r.total} câu (${r.pct}%)</span></div>
+          ${r.note?`<div class="note">💬 ${esc(r.note)}</div>`:''}
+          <div class="prog"><i style="width:${r.pct}%"></i></div></div>
+        <div class="go">${r.done?'Xem lại':r.n?'Làm tiếp →':'Bắt đầu →'}</div></a>`};
+    app.innerHTML=`<div class="cls">LỚP ${esc(c.name||PROFILE.cls)}</div><h1>Bài tập của ${esc(PROFILE.name.split(' ').pop())}</h1>
+      <div class="stats"><div><b>${todo.length}</b><span>bài cần làm</span></div><div><b>${done.length}</b><span>bài đã xong</span></div>${late?`<div style="background:#5a1f1a"><b>${late}</b><span>bài quá hạn</span></div>`:''}</div>
+      <p class="muted">Bài được tính là xong khi bạn làm hết 100% số câu.</p>
+      <h2>📌 Cần làm</h2>${todo.length?todo.map(card).join(''):`<div class="empty">Không còn bài nào phải làm. Giỏi lắm! 🎉</div>`}
+      ${done.length?`<h2>✅ Đã hoàn thành</h2>${done.map(card).join('')}`:''}
+      <p class="muted" style="margin-top:28px">Mã lớp: <b>${esc(PROFILE.cls)}</b> · <a href="#" id="chg">Đổi lớp</a></p>`;
+    $('#chg').onclick=e=>{e.preventDefault();if(confirm('Rời lớp này và nhập mã lớp khác?')){PROFILE.cls='';HW.save(USER.uid,PROFILE).catch(()=>{});join()}};
+    app.querySelectorAll('a.hw').forEach(a=>a.addEventListener('click',share));
+  }catch(e){app.innerHTML=`<div class="card">Chưa tải được bài tập (kiểm tra mạng). <button class="btn alt" id="rt">Thử lại</button></div>`;$('#rt').onclick=home}
+  finally{loading=false}
+}
+/* quay lại từ bài đọc thì cập nhật tiến độ */
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&PROFILE&&PROFILE.cls)home()});
+addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)home()});
+</script>
+<script>/* Chặn dán / kéo thả chữ vào ô nhập câu trả lời (tránh chép từ nguồn bên ngoài).
+   Nội dung bài vẫn bôi đen, sao chép, chuột phải bình thường. Ô tìm kiếm (type=search) vẫn dán được. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#ncToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;background:#2b2118;color:#fff;'+
+    'padding:10px 16px;border-radius:10px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);'+
+    'opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}#ncToast.on{opacity:1}';
+  document.head.appendChild(st);
+  var t,timer;
+  function warn(){
+    if(!t){t=document.createElement('div');t.id='ncToast';t.setAttribute('role','status');document.body.appendChild(t)}
+    t.textContent='Không dán được, hãy tự gõ câu trả lời.';t.classList.add('on');clearTimeout(timer);timer=setTimeout(function(){t.classList.remove('on')},1800);
+  }
+  function isField(el){
+    if(!el||!el.closest)return false;
+    el=el.closest('input,textarea,[contenteditable]');if(!el)return false;
+    if(el.tagName==='INPUT'){var ty=(el.type||'text').toLowerCase();return ty!=='search'&&/^(text|email|url|tel|number|)$/.test(ty)}
+    return true;
+  }
+  function block(e){if(isField(e.target)){e.preventDefault();e.stopPropagation();warn()}}
+  document.addEventListener('paste',block,true);
+  document.addEventListener('drop',block,true);
+  /* điện thoại: dán từ bàn phím / menu không phát sự kiện paste ở một số trình duyệt */
+  document.addEventListener('beforeinput',function(e){
+    if(/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType||''))block(e);
+  },true);
+})();
+</script>
+</body>
+</html>
