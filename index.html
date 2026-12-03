@@ -24,7 +24,7 @@ h1{font-size:32px;line-height:1.15}h2{font-size:22px;margin:26px 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
 .form{max-width:440px;margin:30px auto;display:flex;flex-direction:column;gap:12px}
 label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
-input[type=text]{font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid #cbbd9c;border-radius:10px;background:#fffdf6}
+input[type=text],input[type=password]{font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid #cbbd9c;border-radius:10px;background:#fffdf6}
 input.code{font-family:var(--pix);font-size:22px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 .btn{background:var(--slate);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:15.5px}
 .btn:hover{background:var(--slate2)}.btn:disabled{opacity:.55}
@@ -90,7 +90,7 @@ A.onAuthStateChanged(auth,async u=>{
   try{PROFILE=await HW.me(u.uid)}catch(e){PROFILE=null}
   const hm=LS.get('hw:me');
   if(!PROFILE&&hm&&hm.uid===u.uid)PROFILE={name:hm.name,cls:'',mode:hm.mode};
-  if(!PROFILE){login(u);return}
+  if(!PROFILE){if(u.isAnonymous)await A.signOut(auth).catch(()=>{});login();return}
   share();who();
   if(!PROFILE.cls){join();return}
   home();
@@ -105,34 +105,37 @@ function who(){
 function share(){LS.set('hw:me',{name:PROFILE.name,mode:PROFILE.mode,uid:USER.uid})}
 
 function loginErr(e){const c=(e&&e.code)||'';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email'))return 'Sai tên đăng nhập hoặc mật khẩu.';
+  if(c.includes('too-many-requests'))return 'Nhập sai nhiều lần quá. Đợi vài phút rồi thử lại nhé.';
+  if(c.includes('user-disabled'))return 'Tài khoản này đang bị khoá. Báo thầy/cô nhé.';
   if(c.includes('popup-closed')||c.includes('cancelled'))return 'Cửa sổ đăng nhập Google đã bị đóng trước khi xong. Thử lại nhé.';
   if(c.includes('popup-blocked'))return 'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.';
   if(c.includes('unauthorized-domain'))return 'Trang này chưa được phép đăng nhập. Báo thầy/cô nhé.';
   if(c.includes('operation-not-allowed'))return 'Cách đăng nhập này đang tắt. Hãy dùng cách còn lại.';
   return 'Chưa kết nối được (kiểm tra mạng) rồi thử lại.'}
 
-/* 1. Ghi tên + đăng nhập */
-function login(u){
-  const hm=LS.get('hw:me');
-  app.innerHTML=`<div class="card form"><h1>Chào bạn! 👋</h1><p class="sub">Ghi tên để xem bài tập thầy/cô giao cho bạn.</p>
-    <label>Họ và tên<input type="text" id="nm" maxlength="40" placeholder="VD: Nguyễn Minh Anh" autocomplete="name" value="${esc(hm&&hm.name||'')}"></label>
+/* 1. Đăng nhập bằng tài khoản thầy/cô cấp (tên đăng nhập + mật khẩu) */
+const MAIL=u=>u+'@'+(window.__FB.authDomain||'hs.local');
+function login(){
+  app.innerHTML=`<div class="card form"><h1>Chào bạn! 👋</h1><p class="sub">Đăng nhập bằng tài khoản thầy/cô đã gửi cho bạn.</p>
+    <label>Tên đăng nhập<input type="text" id="us" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="VD: minhanh"></label>
+    <label>Mật khẩu<input type="password" id="pw" maxlength="40" autocomplete="current-password"></label>
+    <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="sh"> Hiện mật khẩu</label>
     <div class="err" id="err"></div>
-    <button class="btn" id="g">Đăng nhập Google <span style="font-weight:500;opacity:.85">(giữ bài trên mọi máy)</span></button>
-    <button class="btn alt" id="a">Chỉ dùng tên trên máy này</button></div>`;
-  const val=()=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');if(n.length<2){$('#err').textContent='Hãy nhập họ tên của bạn.';return null}return n};
-  $('#nm').focus();
-  $('#g').onclick=async()=>{const n=val();if(!n)return;$('#err').textContent='Đang mở cửa sổ đăng nhập…';BUSY=true;
-    try{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-      const x=(await A.signInWithPopup(auth,p)).user;await afterLogin(x,n,'google')}catch(e){$('#err').textContent=loginErr(e)}finally{BUSY=false}};
-  $('#a').onclick=async()=>{const n=val();if(!n)return;$('#err').textContent='Đang lưu…';BUSY=true;
-    try{const x=u&&u.isAnonymous?u:(await A.signInAnonymously(auth)).user;await afterLogin(x,n,'anon')}catch(e){$('#err').textContent=loginErr(e)}finally{BUSY=false}};
-}
-async function afterLogin(u,name,mode){
-  USER=u;let old=null;try{old=await HW.me(u.uid)}catch(e){}
-  PROFILE={name,cls:old&&old.cls||'',mode,done:old&&old.done||0};
-  share();who();
-  if(old)await HW.save(u.uid,PROFILE).catch(()=>{});
-  PROFILE.cls?home():join();
+    <button class="btn" id="go">Đăng nhập</button>
+    <p class="muted" style="margin:0">Quên mật khẩu? Hỏi thầy/cô nhé.</p></div>`;
+  $('#sh').onchange=e=>{$('#pw').type=e.target.checked?'text':'password'};
+  const go=async()=>{const us=$('#us').value.trim().toLowerCase(),pw=$('#pw').value;
+    if(!us||!pw){$('#err').textContent='Nhập đủ tên đăng nhập và mật khẩu.';return}
+    if(!/^[a-z0-9._-]{3,20}$/.test(us)){$('#err').textContent='Tên đăng nhập chưa đúng.';return}
+    $('#err').textContent='Đang đăng nhập…';$('#go').disabled=true;BUSY=true;
+    try{const u=(await A.signInWithEmailAndPassword(auth,MAIL(us),pw)).user;
+      USER=u;let p=null;try{p=await HW.me(u.uid)}catch(e){}
+      if(!p){$('#err').textContent='Tài khoản chưa được xếp lớp. Báo thầy/cô nhé.';await A.signOut(auth);return}
+      PROFILE={...p,mode:'google'};share();who();PROFILE.cls?home():join()}
+    catch(e){$('#err').textContent=loginErr(e)}finally{BUSY=false;if($('#go'))$('#go').disabled=false}};
+  $('#go').onclick=go;['us','pw'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
+  $('#us').focus();
 }
 
 /* 2. Vào lớp bằng mã */
