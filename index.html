@@ -140,6 +140,13 @@ button.av{border:0;padding:0;cursor:pointer;font-size:15px}button.av:hover{box-s
 .skip{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13.5px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+#obar{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);transition:transform .25s;background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 14px 40px rgba(31,59,54,.25);padding:14px 16px;z-index:50;width:min(460px,calc(100vw - 24px));font-size:14.5px;line-height:1.45;border-left:5px solid var(--coral)}
+#obar.on{transform:translate(-50%,0)}
+#obar .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#obar button{border:1.5px solid #e4ddcf;background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
+#obar button.pri{background:var(--pine);border-color:var(--pine);color:#fff}
+.what .ow{display:block;font-size:12.5px;opacity:.75;font-weight:500;margin-top:2px}
+button.go{cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -403,7 +410,7 @@ function tasks(){
     const pf=pfOf(a);
     if(pf==='site'){const n=Math.min(LES[a.lesson]|0,a.total|0),done=a.total>0&&n>=a.total;
       out.push({id:a.id,pf,title:a.title,url:a.url,due:a.due||'',min:a.min|0,note:a.note||'',site:true,n,total:a.total|0,done,doneAt:done?1:0});}
-    else{const d=(P.done||{})[a.id];out.push({id:a.id,pf,title:a.title,url:a.url||'',due:a.due||'',min:a.min|0,note:a.note||'',done:!!d,doneAt:d?d.at:0,doneMin:d?d.min:0});}
+    else{const d=(P.done||{})[a.id];out.push({id:a.id,pf,title:a.title,url:a.url||'',due:a.due||'',min:a.min|0,note:a.note||'',close:!!a.close&&(a.min|0)>0,done:!!d,doneAt:d?d.at:0,doneMin:d?d.min:0});}
   }
   for(const o of (P.own||[]))out.push({id:o.id,pf:'own',title:o.title,due:o.due||'',own:true,done:!!o.done,doneAt:o.done?o.done.at:0,doneMin:o.done?o.done.min:0});
   return out;
@@ -451,10 +458,10 @@ function render(){
         <div class="bars">${days.map((d,i)=>`<div class="bar ${dayKey(d)===tk?'t':''}"><em>${secs[i]>=60?Math.round(secs[i]/60)+'′':''}</em><i style="--v:${Math.round(secs[i]*100/top)}%"></i><small>${dayKey(d)===tk?'Nay':DS[d.getDay()]}</small></div>`).join('')}</div></div>
     </div>
     <div class="timer"><div class="label">Bấm giờ học</div>
-      <div class="what" id="what">${P.timer?'Đang học: '+esc(P.timer.title):'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
+      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
       <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):'00:00'}</div><button class="play ${P.timer?'stop':''}" id="play" title="${P.timer?'Dừng và lưu':'Bắt đầu'}">${P.timer?'■':'▶'}</button></div>
       <select id="pick" ${P.timer?'hidden':''}>${opts}</select></div>
-    <p class="muted hint">Làm bài trên trang lớp được tính giờ tự động. Bài ở trang khác: bấm giờ, hoặc chọn số phút khi tick xong.</p>
+    <p class="muted hint">Làm bài trên trang lớp được tính giờ tự động. Bài ở trang khác: bấm <b>Mở bài</b> để tự đếm giờ, hoặc bấm giờ / chọn số phút khi tick xong.</p>
    </div>
    <div class="card todo">
     <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
@@ -465,13 +472,13 @@ function render(){
    </div></div>`;
   bind();
 }
-const runSec=()=>P.timer?Math.min(4*3600,(Date.now()-P.timer.start)/1000):0;
+const runSec=()=>P.timer?Math.min(P.timer.lim||4*3600,(Date.now()-P.timer.start)/1000):0;
 function card(t){
   const d=dueInfo(t),p=PF[t.pf]||PF.other,timed=((P.timed||{})[t.id]|0),running=P.timer&&P.timer.id===t.id;
   const metaR=t.done?(t.site?`<span>${t.n}/${t.total} câu</span>`:t.doneMin?`<span>xong · ${t.doneMin} phút</span>`:'<span>xong</span>')
-    :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>~${t.min} phút</span>`:''}${timed>=60?`<span>đã bấm ${Math.round(timed/60)} phút</span>`:''}`;
+    :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>${t.close?'⏱ '+t.min+' phút · tự đóng':'~'+t.min+' phút'}</span>`:''}${timed>=60?`<span>đã bấm ${Math.round(timed/60)} phút</span>`:''}`;
   const act=t.site?`<a class="go" href="${esc(t.url)}" data-go>${t.done?'Xem lại':t.n?'Làm tiếp':'Bắt đầu'}</a>`
-    :`${t.done?'':`<button class="tm ${running?'on':''}" data-tm="${esc(t.id)}" title="${running?'Đang bấm giờ việc này':'Bấm giờ cho việc này'}">${running?'■':'▶'}</button>`}${t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
+    :`${t.done?'':`<button class="tm ${running?'on':''}" data-tm="${esc(t.id)}" title="${running?'Đang bấm giờ việc này':'Bấm giờ cho việc này'}">${running?'■':'▶'}</button>`}${t.url&&!t.done?`<button class="go out" data-open="${esc(t.id)}">${running&&P.timer.via==='open'?'Đang mở…':'Mở bài'}</button>`:t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
   return `<div class="task ${t.done?'done':d.g==='late'?'late':''}">
     <button class="ck ${t.site?'auto':''}" data-ck="${esc(t.id)}" title="${t.site?'Tự tick khi em làm đủ 100% số câu':t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}">${t.done?'✓':''}</button>
     <div><div class="tt">${esc(t.title)}</div>
@@ -484,6 +491,7 @@ function bind(){
   $$('.pills button').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;render()});
   $$('[data-go]').forEach(a=>a.addEventListener('click',share));
   $$('[data-ck]').forEach(b=>b.onclick=()=>tick(b.dataset.ck));
+  $$('[data-open]').forEach(b=>b.onclick=()=>openTask(b.dataset.open));
   $$('[data-tm]').forEach(b=>b.onclick=()=>{if(P.timer&&P.timer.id===b.dataset.tm)return stopTimer();startTimer(b.dataset.tm)});
   $$('[data-del]').forEach(b=>b.onclick=()=>delOwn(b.dataset.del));
   $('#play').onclick=()=>P.timer?stopTimer():startTimer($('#pick').value);
@@ -495,8 +503,9 @@ const save=async fn=>{try{P=await HW.mutate(USER.uid,fn);render();return true}ca
 
 /* tick xong / bỏ tick */
 let PEND=null;
-function tick(id){
+async function tick(id){
   const t=tasks().find(x=>x.id===id);if(!t)return;
+  if(!t.done&&P.timer&&P.timer.via==='open'&&P.timer.id===id){await endOpen('stop');return}
   if(t.site){toast(t.done?'Bài này đã xong 100% 🎉':`Bài trên trang lớp tự tick khi em làm đủ 100% (đang ${t.n}/${t.total} câu)`);return}
   if(t.done){save(d=>{const rec=t.own?((d.own||[]).find(o=>o.id===id)||{}).done:(d.done||{})[id];
       if(rec&&rec.added)addTime(d,t.pf,-rec.added,rec.day);
@@ -531,12 +540,67 @@ async function startTimer(id){
 }
 async function stopTimer(quiet){
   if(!P.timer)return true;
+  if(P.timer.via==='open')return endOpen(quiet?'switch':'stop');
   let s=runSec();
   if(s>3*3600&&!confirm(`Đồng hồ đã chạy ${hm(s)}. Có phải em quên tắt không?\nOK = vẫn lưu ${hm(s)} · Huỷ = chỉ lưu 60 phút`))s=3600;
   const tm=P.timer;
   const ok=await save(d=>{if(!d.timer)return;addTime(d,d.timer.pf,s,dayKey(new Date(d.timer.start)));if(d.timer.id!=='self'){d.timed=d.timed||{};d.timed[d.timer.id]=(d.timed[d.timer.id]|0)+Math.round(s)}d.timer=null});
   if(ok&&!quiet)toast(`Đã lưu ${hm(s)} · ${tm.title}`);
   return ok;
+}
+/* Mở bài ở trang khác trong cửa sổ bật lên: tự đếm giờ, tự dừng khi đóng; bài có hạn giờ thì tự đóng */
+let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0;
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.9);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1)}catch(e){}}
+let FLASH=null;const T0=document.title;
+function flash(msg){clearInterval(FLASH);let i=0;FLASH=setInterval(()=>{document.title=(i++%2)?T0:'⏰ '+msg},900);addEventListener('focus',()=>{clearInterval(FLASH);document.title=T0},{once:true})}
+function banner(msg,btns){let b=$('#obar');if(!b){b=document.createElement('div');b.id='obar';document.body.appendChild(b)}
+  b.innerHTML=`<div>${msg}</div><div class="bt">${(btns||[]).map((x,i)=>`<button data-ob="${i}" class="${i?'':'pri'}">${x[0]}</button>`).join('')}</div>`;b.classList.add('on');
+  $$('[data-ob]',b).forEach(x=>x.onclick=()=>{b.classList.remove('on');btns[+x.dataset.ob][1]()})}
+const hideBar=()=>{const b=$('#obar');if(b)b.classList.remove('on')};
+async function openTask(id){
+  const t=tasks().find(x=>x.id===id);if(!t||!t.url)return;
+  if(P.timer&&P.timer.via==='open'&&P.timer.id===id&&WIN&&!WIN.closed){try{WIN.focus()}catch(e){}return}
+  const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.64));
+  const win=window.open(t.url,'hwtask',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`);
+  if(!win){toast('Trình duyệt đang chặn cửa sổ bật lên. Em cho phép rồi bấm lại nhé.');return}
+  WIN=win;WARN=0;ASK=0;NEXTCHK=900;
+  if(P.timer&&P.timer.via==='open'&&P.timer.id===id)return;      // mở lại cửa sổ cho phiên đang chạy
+  if(P.timer&&!(await stopTimer(true)))return;
+  const over=(P.ses||[]).some(x=>x.id===id&&x.end==='limit');
+  const hard=t.close&&!over,lim=hard?t.min*60:Math.min(3*3600,Math.max(1800,(t.min|0)*120));
+  await save(d=>{d.timer={id,pf:t.pf,title:t.title,start:Date.now(),via:'open',lim,hard,...(over?{over:1}:{})}});
+  toast(hard?`Bắt đầu tính giờ · cửa sổ sẽ tự đóng sau ${t.min} phút`:over?'Bài này đã hết giờ lần trước, lần này sẽ ghi là làm quá giờ':'Bắt đầu tính giờ · đóng cửa sổ bài là tự dừng');
+}
+function watch(){
+  const tm=P.timer;if(!tm||tm.via!=='open'||ENDING)return;
+  const el=(Date.now()-tm.start)/1000;
+  if(WIN&&WIN.closed){WIN=null;endOpen('closed');return}
+  if(tm.hard){
+    if(!WARN&&el>=tm.lim-120&&tm.lim>180){WARN=1;beep();flash('Còn 2 phút');banner('⏰ <b>Còn 2 phút</b> là hết giờ làm bài. Em nhớ nộp bài trước khi cửa sổ tự đóng nhé.',[['Đã hiểu',()=>{}]])}
+    if(el>=tm.lim){try{WIN&&WIN.close()}catch(e){}WIN=null;endOpen('limit');return}
+  }else{
+    if(el>=tm.lim){endOpen('cap');return}
+    if(!ASK&&el>=NEXTCHK){ASK=Date.now();beep();flash('Em còn học không?');
+      banner('Em <b>còn đang làm bài</b> không? Nếu không trả lời trong 3 phút, đồng hồ sẽ tự dừng.',[['Còn, em đang làm',()=>{ASK=0;NEXTCHK=(Date.now()-tm.start)/1000+900}],['Xong rồi',()=>{try{WIN&&WIN.close()}catch(e){}WIN=null;endOpen('stop')}]])}
+    if(ASK&&Date.now()-ASK>180000)endOpen('idle',ASK);
+  }
+}
+setInterval(watch,1000);
+async function endOpen(reason,at){
+  const tm=P.timer;if(!tm||tm.via!=='open'||ENDING)return true;ENDING=1;hideBar();clearInterval(FLASH);document.title=T0;
+  const s=Math.max(0,Math.min(tm.lim,((at||Date.now())-tm.start)/1000));
+  const ok=await save(d=>{if(!d.timer||d.timer.start!==tm.start)return;
+    addTime(d,tm.pf,s,dayKey(new Date(tm.start)));d.timed=d.timed||{};d.timed[tm.id]=(d.timed[tm.id]|0)+Math.round(s);
+    d.ses=d.ses||[];d.ses.push({id:tm.id,pf:tm.pf,at:tm.start,sec:Math.round(s),end:reason,...(tm.over?{over:1}:{})});if(d.ses.length>150)d.ses=d.ses.slice(-150);
+    d.timer=null});
+  ENDING=0;WARN=0;ASK=0;if(!ok)return false;
+  if(reason==='switch')return true;
+  const t=tasks().find(x=>x.id===tm.id);
+  const msg={closed:`Đã ghi <b>${hm(s)}</b> cho bài này.`,stop:`Đã ghi <b>${hm(s)}</b> cho bài này.`,limit:`⏰ <b>Hết giờ làm bài</b> · cửa sổ đã đóng · ghi ${hm(s)}.`,cap:`Đồng hồ đã tự dừng sau ${hm(s)}.`,idle:`Không thấy em trả lời nên đồng hồ đã dừng · ghi ${hm(s)}.`}[reason]||'';
+  if(reason==='limit'){beep();flash('Hết giờ')}
+  if(t&&!t.done)banner(msg+' Em đã <b>làm xong / nộp</b> bài này chưa?',[['Xong rồi',()=>tick(t.id)],['Chưa, lát làm tiếp',()=>{}]]);
+  else toast(msg.replace(/<[^>]+>/g,''));
+  return true;
 }
 /* việc tự thêm */
 async function addOwn(){const t=$('#ownT').value.trim();if(!t){$('#ownT').focus();return}const due=$('#ownD').value||'';
