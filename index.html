@@ -88,7 +88,9 @@ main{max-width:1080px;margin:0 auto;padding:10px 20px 60px}
 /* danh sách việc */
 .todo .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .todo h2{font-size:24px}
-.cls{font-size:12.5px;color:var(--muted)}
+.cls{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tav{width:22px;height:22px;border-radius:8px;background:var(--pine);color:#fff;display:inline-grid;place-items:center;font-family:var(--h);font-weight:700;font-size:11px;flex:none;vertical-align:middle}
+button.av{border:0;padding:0;cursor:pointer;font-size:15px}button.av:hover{box-shadow:0 0 0 3px #ffd5c4}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .pills button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;color:var(--muted)}
 .pills button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -110,7 +112,7 @@ main{max-width:1080px;margin:0 auto;padding:10px 20px 60px}
 .prog{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
 .prog span{flex:1;max-width:220px;height:6px;background:var(--soft);border-radius:9px;overflow:hidden}
 .prog span i{display:block;height:100%;background:var(--coral);border-radius:9px}
-.nt{margin-top:8px;font-size:13.5px;color:#5d574d;border-left:3px solid var(--amber);padding:2px 0 2px 10px}
+.nt{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13.5px;color:#5d574d;border-left:3px solid var(--amber);padding:2px 0 2px 10px}
 .acts{display:flex;gap:6px;align-items:center}
 .go{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none}
 .go.out{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
@@ -153,6 +155,122 @@ main{max-width:1080px;margin:0 auto;padding:10px 20px 60px}
 <div class="toast" id="toast"></div>
 <script>
 window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};
+</script>
+<script>/* Ảnh đại diện dùng chung (trang học sinh + trang giáo viên).
+   Giá trị lưu: 'e:<số hình>:<số màu>' (hình có sẵn) hoặc 'data:image/jpeg;base64,…' (ảnh tải lên, đã thu nhỏ 128px).
+   Không có giá trị → chữ cái đầu của tên. */
+window.AV = (function () {
+  const EMO = ['🦊', '🐼', '🐨', '🐯', '🦁', '🐸', '🐙', '🦉', '🐧', '🐰', '🐻', '🐱', '🐶', '🦄', '🐳', '🌻'];
+  const COL = ['#ffe0d3', '#fde8b6', '#d9ecd9', '#d6e6f7', '#e7defa', '#f9d9e5', '#e9e3d8', '#d3e6e2'];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const initial = name => (String(name || '?').trim().split(/\s+/).pop() || '?')[0].toUpperCase();
+  const parse = v => {
+    v = typeof v === 'string' ? v : '';
+    if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 200000) return { img: v };
+    const m = /^e:(\d+):(\d+)$/.exec(v);
+    if (m && EMO[+m[1]] && COL[+m[2]]) return { emo: EMO[+m[1]], bg: COL[+m[2]] };
+    return null;
+  };
+  /* Nội dung + kiểu cho một ô ảnh: <div class="av" ${AV.attr(v)}>${AV.inner(v,name)}</div> */
+  function inner(v, name) {
+    const p = parse(v);
+    if (!p) return esc(initial(name));
+    if (p.img) return `<img src="${p.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">`;
+    return `<span style="font-size:1.25em;line-height:1">${p.emo}</span>`;
+  }
+  function attr(v) {
+    const p = parse(v);
+    if (!p) return '';
+    if (p.img) return 'style="background:none;padding:0;overflow:hidden"';
+    return `style="background:${p.bg};color:inherit"`;
+  }
+  const box = (v, name, cls) => `<div class="${cls || 'av'}" ${attr(v)}>${inner(v, name)}</div>`;
+
+  /* Thu nhỏ ảnh tải lên thành ô vuông 128px (cắt giữa) */
+  function shrink(file) {
+    return new Promise((ok, bad) => {
+      if (!file || !/^image\//.test(file.type)) return bad(new Error('type'));
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const s = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 128;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128);
+        g.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 128, 128);
+        URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('load')); };
+      im.src = url;
+    });
+  }
+
+  let css = false;
+  function style() {
+    if (css) return; css = true;
+    const s = document.createElement('style');
+    s.textContent = `
+.avp{position:fixed;inset:0;background:rgba(20,32,30,.45);display:grid;place-items:center;z-index:999;padding:16px}
+.avp .in{background:#fff;border-radius:24px;padding:22px;width:min(400px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);color:#1f3b36}
+.avp h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:20px;margin:0 0 14px}
+.avp .pv{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.avp .pv .av{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font-size:30px;font-weight:700;background:#1f3b36;color:#fff;flex:none}
+.avp .pv small{color:#6b7a76;font-size:13px;line-height:1.4}
+.avp .lb{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7a76;margin:4px 0 8px}
+.avp .em{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:14px}
+.avp .em button{aspect-ratio:1;border:0;border-radius:12px;background:#f3efe6;font-size:20px;cursor:pointer;padding:0}
+.avp .em button.on{box-shadow:0 0 0 2px #ff7a4d}
+.avp .cl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.avp .cl button{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.08);cursor:pointer;padding:0}
+.avp .cl button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1f3b36}
+.avp .up{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.avp .up button,.avp .ft button{border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.avp .up button{border:1.5px solid #e4ddcf;background:#fff;color:#1f3b36}
+.avp .ft{display:flex;justify-content:flex-end;gap:8px}
+.avp .ft .no{border:0;background:none;color:#6b7a76}
+.avp .ft .ok{border:0;background:#1f3b36;color:#fff}
+.avp .err{color:#d2412f;font-size:13px;margin:-8px 0 12px}`;
+    document.head.appendChild(s);
+  }
+
+  /* Mở bảng chọn ảnh. onSave(v) trả Promise; v='' nghĩa là quay về chữ cái. */
+  function pick(cur, name, onSave, title) {
+    style();
+    let v = parse(cur) ? cur : '', ei = 0, ci = 0;
+    const m0 = /^e:(\d+):(\d+)$/.exec(v || ''); if (m0) { ei = +m0[1]; ci = +m0[2]; }
+    const w = document.createElement('div'); w.className = 'avp';
+    w.innerHTML = `<div class="in" role="dialog" aria-label="Đổi ảnh đại diện">
+      <h3>${esc(title || 'Ảnh đại diện')}</h3>
+      <div class="pv"><div class="av" id="avPv"></div><small>Chọn một hình, hoặc tải ảnh của bạn lên. Ảnh sẽ được thu nhỏ trước khi lưu.</small></div>
+      <div class="lb">Hình</div><div class="em">${EMO.map((e, i) => `<button type="button" data-e="${i}">${e}</button>`).join('')}</div>
+      <div class="lb">Màu nền</div><div class="cl">${COL.map((c, i) => `<button type="button" data-c="${i}" style="background:${c}" aria-label="Màu ${i + 1}"></button>`).join('')}</div>
+      <div class="up"><button type="button" id="avUp">📷 Tải ảnh lên</button><button type="button" id="avTx">Dùng chữ cái</button><input type="file" accept="image/*" id="avFile" hidden></div>
+      <div class="err" id="avErr" hidden></div>
+      <div class="ft"><button type="button" class="no">Huỷ</button><button type="button" class="ok">Lưu ảnh</button></div></div>`;
+    document.body.appendChild(w);
+    const $ = s => w.querySelector(s);
+    const draw = () => {
+      const pv = $('#avPv'); pv.removeAttribute('style'); pv.innerHTML = inner(v, name);
+      const p = parse(v); if (p && p.img) pv.style.cssText = 'background:none;overflow:hidden'; else if (p) { pv.style.background = p.bg; pv.style.color = '#1f3b36'; }
+      w.querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', !!(p && p.emo) && +b.dataset.e === ei));
+      w.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', !!(p && p.emo) && +b.dataset.c === ci));
+    };
+    draw();
+    const close = () => w.remove();
+    w.onclick = e => { if (e.target === w) close(); };
+    $('.no').onclick = close;
+    w.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { ei = +b.dataset.e; v = `e:${ei}:${ci}`; draw(); });
+    w.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ci = +b.dataset.c; v = `e:${ei}:${ci}`; draw(); });
+    $('#avTx').onclick = () => { v = ''; draw(); };
+    $('#avUp').onclick = () => $('#avFile').click();
+    $('#avFile').onchange = async e => {
+      const f = e.target.files[0]; $('#avErr').hidden = true;
+      try { v = await shrink(f); draw(); } catch (er) { $('#avErr').textContent = 'Không mở được ảnh này, thử ảnh khác nhé.'; $('#avErr').hidden = false; }
+    };
+    $('.ok').onclick = async () => {
+      const b = $('.ok'); b.disabled = true; b.textContent = 'Đang lưu…';
+      try { await onSave(v); close(); } catch (er) { $('#avErr').textContent = 'Chưa lưu được, kiểm tra mạng rồi thử lại.'; $('#avErr').hidden = false; b.disabled = false; b.textContent = 'Lưu ảnh'; }
+    };
+  }
+  return { parse, inner, attr, box, pick, initial };
+})();
 </script>
 <script type="module">
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -213,7 +331,8 @@ A.onAuthStateChanged(auth,async u=>{
   PROFILE.cls?load():join();
 });
 function who(){
-  $('#who').innerHTML=PROFILE&&USER?`<span>${esc(PROFILE.name)}</span><div class="av">${esc((PROFILE.name.trim().split(' ').pop()||'?')[0].toUpperCase())}</div><button id="out">Đăng xuất</button>`:'';
+  $('#who').innerHTML=PROFILE&&USER?`<span>${esc(PROFILE.name)}</span><button class="av" id="me" title="Đổi ảnh đại diện" ${AV.attr(P&&P.av)}>${AV.inner(P&&P.av,PROFILE.name)}</button><button id="out">Đăng xuất</button>`:'';
+  if($('#me'))$('#me').onclick=()=>AV.pick(P&&P.av,PROFILE.name,async v=>{P=await HW.mutate(USER.uid,d=>{if(v)d.av=v;else delete d.av});who();if(CLS)render()},'Ảnh đại diện của em');
   if($('#out'))$('#out').onclick=async()=>{
     if(USER.isAnonymous&&!confirm('Bạn đang dùng tên trên máy này. Đăng xuất thì lần sau sẽ không vào lại được. Tiếp tục?'))return;
     localStorage.removeItem('hw:me');await A.signOut(auth)};
@@ -299,6 +418,7 @@ function dueInfo(t){
   return {txt:base,cls:'',g:left<=6?'week':'later'};
 }
 function render(){
+  who();
   const T=tasks(),todo=T.filter(t=>!t.done),done=T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const nDone=T.filter(t=>t.done&&!t.own).length;
   if((PROFILE.done|0)!==nDone){PROFILE.done=nDone;HW.save(USER.uid,PROFILE).catch(()=>{})}
@@ -337,7 +457,7 @@ function render(){
     <p class="muted hint">Làm bài trên trang lớp được tính giờ tự động. Bài ở trang khác: bấm giờ, hoặc chọn số phút khi tick xong.</p>
    </div>
    <div class="card todo">
-    <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
+    <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
       <div class="pills"><button data-f="todo" class="${FILTER==='todo'?'on':''}">Cần làm · ${todo.length}</button><button data-f="done" class="${FILTER==='done'?'on':''}">Đã xong · ${done.length}</button></div></div>
     ${list}
     <div class="add"><input type="text" id="ownT" maxlength="120" placeholder="＋ Thêm việc của em (ví dụ: xem lại lỗi sai bài Maps)"><input type="date" id="ownD" title="Hạn (không bắt buộc)"><button id="ownAdd">Thêm</button></div>
@@ -357,7 +477,7 @@ function card(t){
     <div><div class="tt">${esc(t.title)}</div>
       <div class="meta"><span class="pf" style="--c:${p[1]}">${esc(p[0])}</span>${metaR}</div>
       ${t.site&&!t.done?`<div class="prog"><span><i style="width:${t.total?Math.round(t.n*100/t.total):0}%"></i></span>${t.n}/${t.total} câu</div>`:''}
-      ${t.note&&!t.done?`<div class="nt">${esc(t.note)}</div>`:''}</div>
+      ${t.note&&!t.done?`<div class="nt">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav'):''}<span>${esc(t.note)}</span></div>`:''}</div>
     <div class="acts">${act}</div></div>`;
 }
 function bind(){
