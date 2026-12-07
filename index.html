@@ -158,6 +158,8 @@ button.av{border:0;padding:0;cursor:pointer;font-size:15px}button.av:hover{box-s
 #obar .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #obar button{border:1.5px solid #e4ddcf;background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
 #obar button.pri{background:var(--pine);border-color:var(--pine);color:#fff}
+.tprog b{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(31,59,54,.35)}
+.tprog span{position:relative}
 .what .ow{display:block;font-size:12.5px;opacity:.75;font-weight:500;margin-top:2px}
 button.go{cursor:pointer;font-family:inherit}
 </style>
@@ -424,7 +426,9 @@ function tasks(){
     const pf=pfOf(a);
     if(pf==='site'){const n=Math.min(LES[a.lesson]|0,a.total|0),done=a.total>0&&n>=a.total;
       out.push({id:a.id,pf,title:a.title,url:a.url,due:a.due||'',min:a.min|0,note:a.note||'',site:true,n,total:a.total|0,done,doneAt:done?1:0});}
-    else{const d=(P.done||{})[a.id];out.push({id:a.id,pf,title:a.title,url:a.url||'',due:a.due||'',min:a.min|0,note:a.note||'',close:!!a.close&&(a.min|0)>0,done:!!d,doneAt:d?d.at:0,doneMin:d?d.min:0});}
+    else{const d=(P.done||{})[a.id],url=a.url||'',need=url?((a.min|0)>0?(a.min|0)*60:60):0;
+      const tm=((P.timed||{})[a.id]|0)+(P.timer&&P.timer.id===a.id&&P.timer.via==='open'?runSec():0);
+      out.push({id:a.id,pf,title:a.title,url,due:a.due||'',min:a.min|0,note:a.note||'',close:!!a.close&&(a.min|0)>0,need,tm,done:!!d,doneAt:d?d.at:0,doneMin:d?d.min:0,auto:d&&d.auto});}
   }
   return out;
 }
@@ -455,7 +459,6 @@ function render(){
     :(todo.length?groups.map(([g,lbl])=>{const xs=todo.filter(t=>dueInfo(t).g===g).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
         return xs.length?`<div class="group ${g==='late'?'late':''}">${lbl}</div>${xs.map(card).join('')}`:''}).join('')
       :`<div class="empty">Không còn việc nào phải làm. Giỏi lắm! 🎉</div>`);
-  const opts=todo.filter(t=>!t.site).map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')+'<option value="self">Tự học (không theo bài nào)</option>';
   app.innerHTML=`<div class="home">
    <div>
     <div class="card today">
@@ -470,17 +473,16 @@ function render(){
       <div class="week"><div class="label">Tuần này</div>
         <div class="bars">${days.map((d,i)=>`<div class="bar ${dayKey(d)===tk?'t':''}"><em>${secs[i]>=60?Math.round(secs[i]/60)+'′':''}</em><i style="--v:${Math.round(secs[i]*100/top)}%"></i><small>${dayKey(d)===tk?'Nay':DS[d.getDay()]}</small></div>`).join('')}</div></div>
     </div>
-    <div class="timer"><div class="label">Bấm giờ học</div>
-      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):LIVE?'Đang làm bài trên trang lớp: '+esc(LIVE.title)+'<small class="ow">Chỉ đếm lúc em đang thao tác trong bài</small>':'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
-      <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):LIVE?clock(liveSec()):'00:00'}</div><button class="play ${P.timer||LIVE?'stop':''}" id="play" title="${P.timer?'Dừng và lưu':LIVE?'Đóng bài':'Bắt đầu'}">${P.timer||LIVE?'■':'▶'}</button></div>
-      <select id="pick" ${P.timer||LIVE?'hidden':''}>${opts}</select></div>
-    <p class="muted hint">Làm bài trên trang lớp được tính giờ tự động. Bài ở trang khác: bấm <b>Mở bài</b> để tự đếm giờ, hoặc bấm giờ / chọn số phút khi tick xong.</p>
+    <div class="timer"><div class="label">Đang học</div>
+      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):LIVE?'Đang làm bài trên trang lớp: '+esc(LIVE.title)+'<small class="ow">Chỉ đếm lúc em đang thao tác trong bài</small>':'Bấm <b>Làm bài</b> hoặc <b>Mở bài</b> ở danh sách bên cạnh để bắt đầu. Thời gian được đo tự động.'}</div>
+      <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):LIVE?clock(liveSec()):'00:00'}</div>${P.timer||LIVE?`<button class="play stop" id="play" title="${P.timer?'Kết thúc và lưu':'Đóng bài'}">■</button>`:''}</div></div>
+    <p class="muted hint">Thời gian chỉ được tính khi em mở bài bằng nút <b>Làm bài</b> / <b>Mở bài</b>. Bài ở trang khác: làm được một nửa thời gian cô giao thì em tự tick được, đủ thời gian thì bài tự tick.</p>
    </div>
    <div class="card todo">
     <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
       <div class="pills"><button data-f="todo" class="${FILTER==='todo'?'on':''}">Cần làm · ${todo.length}</button><button data-f="done" class="${FILTER==='done'?'on':''}">Đã xong · ${done.length}</button></div></div>
     ${list}
-    <div class="foot">Bài trên trang lớp tự tick khi em làm đủ 100% số câu. · Mã lớp ${esc(PROFILE.cls)} · <a href="#" id="chg">Đổi lớp</a></div>
+    <div class="foot">Bài trên trang lớp tự tick khi em làm đủ 100% số câu; bài ở trang khác tự tick khi đủ thời gian. · Mã lớp ${esc(PROFILE.cls)} · <a href="#" id="chg">Đổi lớp</a></div>
    </div></div>`;
   bind();
 }
@@ -488,13 +490,14 @@ const runSec=()=>P.timer?Math.min(P.timer.lim||4*3600,(Date.now()-P.timer.start)
 function card(t){
   const d=dueInfo(t),p=PF[t.pf]||PF.other,timed=((P.timed||{})[t.id]|0),running=P.timer&&P.timer.id===t.id;
   const metaR=t.done?(t.site?`<span>${t.n}/${t.total} câu</span>`:t.doneMin?`<span>xong · ${t.doneMin} phút</span>`:'<span>xong</span>')
-    :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>${t.close?'⏱ '+t.min+' phút · tự đóng':'~'+t.min+' phút'}</span>`:''}${timed>=60?`<span>đã bấm ${Math.round(timed/60)} phút</span>`:''}`;
+    :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>${t.close?'⏱ '+t.min+' phút · tự đóng':t.min+' phút'}</span>`:''}`;
   const act=t.site?`<a class="go" href="${esc(t.url)}" target="_blank" data-go title="Mở bài ngay trong trang">${t.done?'Xem lại':t.n?'Làm tiếp':'Làm bài'} ↗</a>`
-    :`${t.done?'':`<button class="tm ${running?'on':''}" data-tm="${esc(t.id)}" title="${running?'Đang bấm giờ việc này':'Bấm giờ cho việc này'}">${running?'■':'▶'}</button>`}${t.url&&!t.done?`<button class="go out" data-open="${esc(t.id)}">${running&&P.timer.via==='open'?'Đang mở…':'Mở bài'}</button>`:t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
+    :`${t.url&&!t.done?`<button class="go out" data-open="${esc(t.id)}">${running&&P.timer.via==='open'?'Đang mở…':'Mở bài'}</button>`:t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
   return `<div class="task ${t.done?'done':d.g==='late'?'late':''}">
-    <button class="ck ${t.site?'auto':''}" data-ck="${esc(t.id)}" title="${t.site?'Tự tick khi em làm đủ 100% số câu':t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}">${t.done?'✓':''}</button>
+    <button class="ck ${t.site||(t.url&&!t.done&&t.tm<t.need/2)?'auto':''}" data-ck="${esc(t.id)}" title="${t.site?'Tự tick khi em làm đủ 100% số câu':t.done?'Bỏ đánh dấu xong':t.url?(t.tm>=t.need/2?'Đánh dấu xong':'Làm đủ '+Math.ceil(t.need/120)+' phút mới tick được'):'Đánh dấu xong'}">${t.done?'✓':''}</button>
     <div><div class="tt">${esc(t.title)}</div>
       <div class="meta"><span class="pf" style="--c:${p[1]}">${esc(p[0])}</span>${metaR}</div>
+      ${!t.site&&t.url&&!t.done?`<div class="prog tprog"><span><i style="width:${Math.min(100,Math.round(t.tm*100/t.need))}%"></i><b style="left:50%"></b></span>${Math.floor(t.tm/60)}/${Math.round(t.need/60)} phút</div>`:''}
       ${t.site&&!t.done?`<div class="prog"><span><i style="width:${t.total?Math.round(t.n*100/t.total):0}%"></i></span>${t.n}/${t.total} câu</div>`:''}
       ${t.note&&!t.done?`<div class="nt">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav'):''}<span>${esc(t.note)}</span></div>`:''}</div>
     <div class="acts">${act}</div></div>`;
@@ -511,7 +514,7 @@ function bind(){
   $$('[data-open]').forEach(b=>b.onclick=()=>openTask(b.dataset.open));
   $$('[data-tm]').forEach(b=>b.onclick=()=>{if(P.timer&&P.timer.id===b.dataset.tm)return stopTimer();startTimer(b.dataset.tm)});
   $$('[data-del]').forEach(b=>b.onclick=()=>delOwn(b.dataset.del));
-  $('#play').onclick=()=>P.timer?stopTimer():LIVE?closeLive():startTimer($('#pick').value);
+  if($('#play'))$('#play').onclick=()=>P.timer?stopTimer():LIVE?closeLive():0;
   $('#chg').onclick=e=>{e.preventDefault();if(confirm('Rời lớp này và nhập mã lớp khác?')){PROFILE.cls='';HW.save(USER.uid,PROFILE).catch(()=>{});join()}};
   clearInterval(TICK);if(P.timer||LIVE)TICK=setInterval(()=>{const c=$('#clock');if(c)c.textContent=clock(P.timer?runSec():liveSec())},1000);
 }
@@ -521,16 +524,14 @@ const save=async fn=>{try{P=await HW.mutate(USER.uid,fn);render();return true}ca
 let PEND=null;
 async function tick(id){
   const t=tasks().find(x=>x.id===id);if(!t)return;
-  if(!t.done&&P.timer&&P.timer.via==='open'&&P.timer.id===id){await endOpen('stop');return}
   if(t.site){toast(t.done?'Bài này đã xong 100% 🎉':`Bài trên trang lớp tự tick khi em làm đủ 100% (đang ${t.n}/${t.total} câu)`);return}
   if(t.done){save(d=>{const rec=t.own?((d.own||[]).find(o=>o.id===id)||{}).done:(d.done||{})[id];
       if(rec&&rec.added)addTime(d,t.pf,-rec.added,rec.day);
       if(t.own){const o=(d.own||[]).find(o=>o.id===id);if(o)delete o.done}else if(d.done)delete d.done[id]});return}
-  const timed=((P.timed||{})[id]|0)+(P.timer&&P.timer.id===id?runSec():0);
-  if(timed>=60){finish(t,Math.round(timed/60),0);return}
-  PEND=t;$('#sheetFor').textContent=t.title;
-  if(t.min){const best=[...$$('#chips button')].reduce((a,b)=>Math.abs(parseInt(b.textContent)-t.min)<Math.abs(parseInt(a.textContent)-t.min)?b:a);$$('#chips button').forEach(x=>x.classList.toggle('on',x===best))}
-  $('#sheet').classList.add('on');
+  if(!t.url){finish(t,0,0);return}                     // việc không có link: không đo được, chỉ đánh dấu xong
+  if(t.tm<t.need/2){toast(`Em cần làm ít nhất ${Math.ceil(t.need/120)} phút (một nửa thời gian cô giao) mới tick được · đang ${Math.floor(t.tm/60)} phút. Bấm "Mở bài" để làm tiếp.`);return}
+  if(P.timer&&P.timer.via==='open'&&P.timer.id===id){await endOpen('stop');return}   // kết thúc phiên đang mở rồi tick
+  finish(t,Math.round(t.tm/60),0);
 }
 $$('#chips button').forEach(c=>c.onclick=()=>$$('#chips button').forEach(x=>x.classList.toggle('on',x===c)));
 $('#sheetOk').onclick=()=>{const m=parseInt($('#chips .on').textContent);$('#sheet').classList.remove('on');if(PEND)finish(PEND,m,m*60)};
@@ -544,7 +545,7 @@ async function finish(t,min,addSec){
     const rec={at:Date.now(),min,added:addSec,day:k};
     if(t.own){const o=(d.own||[]).find(o=>o.id===t.id);if(o)o.done=rec}else{d.done=d.done||{};d.done[t.id]=rec}
   });
-  if(ok)toast(min?`Xong! +${min} phút vào thời gian học`:'Đã đánh dấu xong');
+  if(ok)toast(min?`Đã tick xong · em làm ${min} phút`:'Đã đánh dấu xong');
 }
 /* bấm giờ */
 async function startTimer(id){
@@ -630,9 +631,13 @@ async function openTask(id){
   await save(d=>{d.timer={id,pf:t.pf,title:t.title,start:Date.now(),via:'open',lim,hard,...(over?{over:1}:{})}});
   toast(hard?`Bắt đầu tính giờ · cửa sổ sẽ tự đóng sau ${t.min} phút`:over?'Bài này đã hết giờ lần trước, lần này sẽ ghi là làm quá giờ':'Bắt đầu tính giờ · đóng cửa sổ bài là tự dừng');
 }
+let AUTOING=0;
 function watch(){
   const tm=P.timer;if(!tm||tm.via!=='open'||ENDING)return;
   const el=(Date.now()-tm.start)/1000;
+  {const t=tasks().find(x=>x.id===tm.id);
+   if(t&&!t.done&&t.need&&t.tm>=t.need&&!AUTOING){AUTOING=1;
+     save(d=>{d.done=d.done||{};if(!d.done[t.id])d.done[t.id]={at:Date.now(),min:Math.round(t.tm/60),added:0,day:dayKey(),auto:1}}).then(()=>{AUTOING=0;toast('✓ Đủ thời gian cô giao · bài đã tự tick xong')})}}
   if(FRAME&&FRAME.kind==='ext'){const c=$('#lvC');if(c)c.textContent=clock(Math.min(el,tm.lim))}
   if(WIN&&WIN.closed){WIN=null;endOpen('closed');return}
   if(tm.hard){
@@ -652,15 +657,19 @@ async function endOpen(reason,at){
   const ok=await save(d=>{if(!d.timer||d.timer.start!==tm.start)return;
     addTime(d,tm.pf,s,dayKey(new Date(tm.start)));d.timed=d.timed||{};d.timed[tm.id]=(d.timed[tm.id]|0)+Math.round(s);
     d.ses=d.ses||[];d.ses.push({id:tm.id,pf:tm.pf,at:tm.start,sec:Math.round(s),end:reason,...(tm.over?{over:1}:{})});if(d.ses.length>150)d.ses=d.ses.slice(-150);
-    d.timer=null});
+    d.timer=null;
+    const t0=tasks().find(x=>x.id===tm.id),tot=d.timed[tm.id]|0;d.done=d.done||{};
+    if(t0&&t0.need&&!d.done[tm.id]&&tot>=t0.need)d.done[tm.id]={at:Date.now(),min:Math.round(tot/60),added:0,day:dayKey(),auto:1}});
   ENDING=0;WARN=0;ASK=0;if(!ok)return false;
   if(reason==='switch')return true;
   const t=tasks().find(x=>x.id===tm.id);
   const HS=s<60?'chưa tới 1 phút':hm(s);
   const msg={closed:`Đã ghi <b>${HS}</b> cho bài này.`,stop:`Đã ghi <b>${HS}</b> cho bài này.`,limit:`⏰ <b>Hết giờ làm bài</b> · cửa sổ đã đóng · ghi ${HS}.`,cap:`Đồng hồ đã tự dừng sau ${HS}.`,idle:`Không thấy em trả lời nên đồng hồ đã dừng · ghi ${HS}.`}[reason]||'';
   if(reason==='limit'){beep();flash('Hết giờ')}
-  if(t&&!t.done)banner(msg+' Em đã <b>làm xong / nộp</b> bài này chưa?',[['Xong rồi',()=>tick(t.id)],['Chưa, lát làm tiếp',()=>{}]]);
-  else toast(msg.replace(/<[^>]+>/g,''));
+  let more='';
+  if(t&&t.done)more=t.auto?' ✓ Đủ thời gian cô giao, bài đã <b>tự tick xong</b>.':'';
+  else if(t&&t.need){const left=Math.ceil((t.need-t.tm)/60),half=t.tm>=t.need/2;more=` Còn <b>${left} phút</b> nữa là đủ.`+(half?' Em đã làm hơn một nửa nên có thể tự tick nếu đã xong.':'')}
+  banner(msg+more,[['Đã hiểu',()=>{}]]);
   return true;
 }
 /* việc tự thêm */
