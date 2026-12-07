@@ -457,9 +457,9 @@ function render(){
         <div class="bars">${days.map((d,i)=>`<div class="bar ${dayKey(d)===tk?'t':''}"><em>${secs[i]>=60?Math.round(secs[i]/60)+'′':''}</em><i style="--v:${Math.round(secs[i]*100/top)}%"></i><small>${dayKey(d)===tk?'Nay':DS[d.getDay()]}</small></div>`).join('')}</div></div>
     </div>
     <div class="timer"><div class="label">Bấm giờ học</div>
-      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
-      <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):'00:00'}</div><button class="play ${P.timer?'stop':''}" id="play" title="${P.timer?'Dừng và lưu':'Bắt đầu'}">${P.timer?'■':'▶'}</button></div>
-      <select id="pick" ${P.timer?'hidden':''}>${opts}</select></div>
+      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):LIVE?'Đang làm bài trên trang lớp: '+esc(LIVE.title)+'<small class="ow">Giờ học được trang bài tự đếm · đóng cửa sổ bài là cập nhật số phút</small>':'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
+      <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):LIVE?clock(liveSec()):'00:00'}</div><button class="play ${P.timer||LIVE?'stop':''}" id="play" title="${P.timer?'Dừng và lưu':LIVE?'Đóng bài':'Bắt đầu'}">${P.timer||LIVE?'■':'▶'}</button></div>
+      <select id="pick" ${P.timer||LIVE?'hidden':''}>${opts}</select></div>
     <p class="muted hint">Làm bài trên trang lớp được tính giờ tự động. Bài ở trang khác: bấm <b>Mở bài</b> để tự đếm giờ, hoặc bấm giờ / chọn số phút khi tick xong.</p>
    </div>
    <div class="card todo">
@@ -492,15 +492,16 @@ function bind(){
     const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.7));
     const win=window.open(a.href,'hwlesson',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`);
     if(!win)return;e.preventDefault();try{win.focus()}catch(x){}
-    clearInterval(LWATCH);LWATCH=setInterval(()=>{if(win.closed){clearInterval(LWATCH);load()}},1000);
+    const tt=a.closest('.task')?.querySelector('.tt');LIVE={title:tt?tt.textContent:'Bài trên trang lớp',start:Date.now(),win};render();
+    clearInterval(LWATCH);LWATCH=setInterval(()=>{if(win.closed){clearInterval(LWATCH);LIVE=null;load()}},1000);
   }));
   $$('[data-ck]').forEach(b=>b.onclick=()=>tick(b.dataset.ck));
   $$('[data-open]').forEach(b=>b.onclick=()=>openTask(b.dataset.open));
   $$('[data-tm]').forEach(b=>b.onclick=()=>{if(P.timer&&P.timer.id===b.dataset.tm)return stopTimer();startTimer(b.dataset.tm)});
   $$('[data-del]').forEach(b=>b.onclick=()=>delOwn(b.dataset.del));
-  $('#play').onclick=()=>P.timer?stopTimer():startTimer($('#pick').value);
+  $('#play').onclick=()=>P.timer?stopTimer():LIVE?closeLive():startTimer($('#pick').value);
   $('#chg').onclick=e=>{e.preventDefault();if(confirm('Rời lớp này và nhập mã lớp khác?')){PROFILE.cls='';HW.save(USER.uid,PROFILE).catch(()=>{});join()}};
-  clearInterval(TICK);if(P.timer)TICK=setInterval(()=>{const c=$('#clock');if(c)c.textContent=clock(runSec())},1000);
+  clearInterval(TICK);if(P.timer||LIVE)TICK=setInterval(()=>{const c=$('#clock');if(c)c.textContent=clock(P.timer?runSec():liveSec())},1000);
 }
 const save=async fn=>{try{P=await HW.mutate(USER.uid,fn);render();return true}catch(e){toast('Chưa lưu được (kiểm tra mạng) rồi thử lại.');return false}};
 
@@ -552,7 +553,9 @@ async function stopTimer(quiet){
   return ok;
 }
 /* Mở bài ở trang khác trong cửa sổ bật lên: tự đếm giờ, tự dừng khi đóng; bài có hạn giờ thì tự đóng */
-let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0,LWATCH=null;
+let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0,LWATCH=null,LIVE=null;
+const liveSec=()=>LIVE?(Date.now()-LIVE.start)/1000:0;
+function closeLive(){if(!LIVE)return;try{LIVE.win.close()}catch(e){}clearInterval(LWATCH);LIVE=null;load()}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.9);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1)}catch(e){}}
 let FLASH=null;const T0=document.title;
 function flash(msg){clearInterval(FLASH);let i=0;FLASH=setInterval(()=>{document.title=(i++%2)?T0:'⏰ '+msg},900);addEventListener('focus',()=>{clearInterval(FLASH);document.title=T0},{once:true})}
