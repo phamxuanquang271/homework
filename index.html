@@ -140,6 +140,17 @@ button.av{border:0;padding:0;cursor:pointer;font-size:15px}button.av:hover{box-s
 .skip{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13.5px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+#lv{position:fixed;inset:0;z-index:45;background:#fff;display:none;flex-direction:column}
+#lv.on{display:flex}
+#lv .lvbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--pine);color:#fff;min-height:48px}
+#lv .lvbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--h);font-size:16px}
+#lv #lvX{border:0;background:rgba(255,255,255,.12);color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;flex:none}
+#lv .lvc{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:600;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px;flex:none}
+#lv .lvc i{width:8px;height:8px;border-radius:50%;background:#6fcf97;box-shadow:0 0 0 3px rgba(111,207,151,.25)}
+#lv.idle .lvc i{background:#f5b335;box-shadow:none}
+#lv .lvd{border:0;background:var(--coral);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;flex:none}
+#lv iframe{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:520px){#lv .lvd{display:none}}
 #obar{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);transition:transform .25s;background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 14px 40px rgba(31,59,54,.25);padding:14px 16px;z-index:50;width:min(460px,calc(100vw - 24px));font-size:14.5px;line-height:1.45;border-left:5px solid var(--coral)}
 #obar.on{transform:translate(-50%,0)}
 #obar .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -280,6 +291,7 @@ window.AV = (function () {
 })();
 </script>
 <script type="module">
+window.__HWHOST=1;   // bài đọc mở trong khung của trang này vẫn tự đăng nhập / lưu bài như trang riêng
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const app=$('#app');
@@ -457,7 +469,7 @@ function render(){
         <div class="bars">${days.map((d,i)=>`<div class="bar ${dayKey(d)===tk?'t':''}"><em>${secs[i]>=60?Math.round(secs[i]/60)+'′':''}</em><i style="--v:${Math.round(secs[i]*100/top)}%"></i><small>${dayKey(d)===tk?'Nay':DS[d.getDay()]}</small></div>`).join('')}</div></div>
     </div>
     <div class="timer"><div class="label">Bấm giờ học</div>
-      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):LIVE?'Đang làm bài trên trang lớp: '+esc(LIVE.title)+'<small class="ow">Giờ học được trang bài tự đếm · đóng cửa sổ bài là cập nhật số phút</small>':'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
+      <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):LIVE?'Đang làm bài trên trang lớp: '+esc(LIVE.title)+'<small class="ow">Chỉ đếm lúc em đang thao tác trong bài</small>':'Chọn việc rồi bấm ▶ khi làm bài ở trang khác hoặc làm trên giấy'}</div>
       <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):LIVE?clock(liveSec()):'00:00'}</div><button class="play ${P.timer||LIVE?'stop':''}" id="play" title="${P.timer?'Dừng và lưu':LIVE?'Đóng bài':'Bắt đầu'}">${P.timer||LIVE?'■':'▶'}</button></div>
       <select id="pick" ${P.timer||LIVE?'hidden':''}>${opts}</select></div>
     <p class="muted hint">Làm bài trên trang lớp được tính giờ tự động. Bài ở trang khác: bấm <b>Mở bài</b> để tự đếm giờ, hoặc bấm giờ / chọn số phút khi tick xong.</p>
@@ -475,7 +487,7 @@ function card(t){
   const d=dueInfo(t),p=PF[t.pf]||PF.other,timed=((P.timed||{})[t.id]|0),running=P.timer&&P.timer.id===t.id;
   const metaR=t.done?(t.site?`<span>${t.n}/${t.total} câu</span>`:t.doneMin?`<span>xong · ${t.doneMin} phút</span>`:'<span>xong</span>')
     :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>${t.close?'⏱ '+t.min+' phút · tự đóng':'~'+t.min+' phút'}</span>`:''}${timed>=60?`<span>đã bấm ${Math.round(timed/60)} phút</span>`:''}`;
-  const act=t.site?`<a class="go" href="${esc(t.url)}" target="_blank" data-go title="Mở bài trong cửa sổ riêng">${t.done?'Xem lại':t.n?'Làm tiếp':'Làm bài'} ↗</a>`
+  const act=t.site?`<a class="go" href="${esc(t.url)}" target="_blank" data-go title="Mở bài ngay trong trang">${t.done?'Xem lại':t.n?'Làm tiếp':'Làm bài'} ↗</a>`
     :`${t.done?'':`<button class="tm ${running?'on':''}" data-tm="${esc(t.id)}" title="${running?'Đang bấm giờ việc này':'Bấm giờ cho việc này'}">${running?'■':'▶'}</button>`}${t.url&&!t.done?`<button class="go out" data-open="${esc(t.id)}">${running&&P.timer.via==='open'?'Đang mở…':'Mở bài'}</button>`:t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
   return `<div class="task ${t.done?'done':d.g==='late'?'late':''}">
     <button class="ck ${t.site?'auto':''}" data-ck="${esc(t.id)}" title="${t.site?'Tự tick khi em làm đủ 100% số câu':t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}">${t.done?'✓':''}</button>
@@ -488,12 +500,10 @@ function card(t){
 function bind(){
   $$('.pills button').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;render()});
   $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{share();
-    /* bài trên trang lớp: mở cửa sổ bật lên (trang bài tự đếm giờ); bị chặn thì để link mở tab mới như thường */
-    const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.7));
-    const win=window.open(a.href,'hwlesson',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`);
-    if(!win)return;e.preventDefault();try{win.focus()}catch(x){}
-    const tt=a.closest('.task')?.querySelector('.tt');LIVE={title:tt?tt.textContent:'Bài trên trang lớp',start:Date.now(),win};render();
-    clearInterval(LWATCH);LWATCH=setInterval(()=>{if(win.closed){clearInterval(LWATCH);LIVE=null;load()}},1000);
+    /* bài trên trang lớp (cùng tên miền): mở ngay trong trang, trang này đếm giờ */
+    let u;try{u=new URL(a.href,location.href)}catch(x){return}
+    if(u.origin!==location.origin)return;               // khác tên miền → để link mở tab mới
+    e.preventDefault();const tt=a.closest('.task')?.querySelector('.tt');openLive(u.href,tt?tt.textContent:'Bài trên trang lớp');
   }));
   $$('[data-ck]').forEach(b=>b.onclick=()=>tick(b.dataset.ck));
   $$('[data-open]').forEach(b=>b.onclick=()=>openTask(b.dataset.open));
@@ -553,9 +563,39 @@ async function stopTimer(quiet){
   return ok;
 }
 /* Mở bài ở trang khác trong cửa sổ bật lên: tự đếm giờ, tự dừng khi đóng; bài có hạn giờ thì tự đóng */
-let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0,LWATCH=null,LIVE=null;
-const liveSec=()=>LIVE?(Date.now()-LIVE.start)/1000:0;
-function closeLive(){if(!LIVE)return;try{LIVE.win.close()}catch(e){}clearInterval(LWATCH);LIVE=null;load()}
+let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0,LIVE=null;
+/* Khung bài ngay trong trang: chỉ cộng 5 giây mỗi lần nếu tab đang mở và có thao tác trong 90 giây gần nhất.
+   Trang bài trong khung không tự đếm (kit/hwtime.js bỏ qua khi nằm trong khung) nên không bị cộng trùng. */
+const liveSec=()=>LIVE?LIVE.tot:0;
+const ACT=['pointerdown','keydown','scroll','touchstart','mousemove','input','wheel'];
+function hookFrame(w){                                  // nghe thao tác trong trang bài (và khung con của nó)
+  if(!w||w.__hw)return;try{w.__hw=1;const f=()=>{if(LIVE)LIVE.act=Date.now()};
+    ACT.forEach(e=>w.addEventListener(e,f,{passive:true,capture:true}));
+    w.addEventListener('message',ev=>{if(ev.data&&ev.data.hwAct)f()});
+    w.addEventListener('load',()=>{try{[...w.document.querySelectorAll('iframe')].forEach(x=>{x.addEventListener('load',()=>hookFrame(x.contentWindow));hookFrame(x.contentWindow)})}catch(e){}});
+  }catch(e){}
+}
+async function openLive(url,title){
+  if(LIVE)await closeLive(true);
+  if(P.timer&&!(await stopTimer(true)))return;
+  let v=$('#lv');if(!v){v=document.createElement('div');v.id='lv';v.innerHTML=`<div class="lvbar"><button id="lvX" title="Đóng bài">✕</button><b id="lvT"></b><span class="lvc"><i></i><span id="lvC">00:00</span></span><button id="lvD" class="lvd">Xong, đóng bài</button></div><iframe id="lvF" title="Bài học" allow="autoplay; fullscreen; microphone"></iframe>`;document.body.appendChild(v);
+    $('#lvX').onclick=()=>closeLive();$('#lvD').onclick=()=>closeLive();
+    $('#lvF').addEventListener('load',()=>{try{hookFrame($('#lvF').contentWindow)}catch(e){}});}
+  $('#lvT').textContent=title;$('#lvC').textContent='00:00';
+  LIVE={title,start:Date.now(),act:Date.now(),acc:0,tot:0};
+  $('#lvF').src=url;v.classList.add('on');document.documentElement.style.overflow='hidden';render();
+}
+setInterval(()=>{if(!LIVE)return;
+  if(document.visibilityState==='visible'&&Date.now()-LIVE.act<90000){LIVE.acc+=5;LIVE.tot+=5;const c=$('#lvC');if(c)c.textContent=clock(LIVE.tot);$('#lv')?.classList.remove('idle')}
+  else $('#lv')?.classList.add('idle');
+},5000);
+async function flushLive(){if(!LIVE||LIVE.acc<5||LIVE.busy)return;const add=LIVE.acc,L=LIVE;L.acc=0;L.busy=1;
+  try{P=await HW.mutate(USER.uid,d=>{addTime(d,'site',add)})}catch(e){L.acc+=add}finally{L.busy=0}}
+setInterval(flushLive,60000);
+addEventListener('pagehide',()=>{flushLive()});
+async function closeLive(silent){if(!LIVE)return;const v=$('#lv');if(v)v.classList.remove('on');document.documentElement.style.overflow='';
+  const f=$('#lvF');if(f)f.src='about:blank';await flushLive();const t=LIVE.tot;LIVE=null;
+  if(!silent){if(t>=60)toast(`Đã ghi ${hm(t)} học trên trang lớp`);load()}}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.9);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1)}catch(e){}}
 let FLASH=null;const T0=document.title;
 function flash(msg){clearInterval(FLASH);let i=0;FLASH=setInterval(()=>{document.title=(i++%2)?T0:'⏰ '+msg},900);addEventListener('focus',()=>{clearInterval(FLASH);document.title=T0},{once:true})}
