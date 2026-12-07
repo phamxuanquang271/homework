@@ -593,25 +593,6 @@ function showFrame(url,title,kind){const v=frameEl();$('#lvT').textContent=title
 function hideFrame(){const v=$('#lv');if(v)v.classList.remove('on');document.documentElement.style.overflow='';const f=$('#lvF');if(f)f.src='about:blank';FRAME=null}
 function popWin(url){const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.64));
   return window.open(url,'hwtask',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`)}
-/* bài ở nền tảng ngoài mở trong khung: trả về "cửa sổ giả" để phần đếm giờ / tự đóng dùng chung */
-function frameHandle(url,title,orig){
-  if(LIVE)closeLive(true);
-  const h={closed:false,close(){if(FRAME&&FRAME.h===h)hideFrame();this.closed=true},focus(){}};
-  FRAME={kind:'ext',h,orig};showFrame(url,title,'ext');return h;
-}
-/* link nhúng chính thức của các nền tảng cho phép (không có thì trả null → mở cửa sổ riêng) */
-function embedUrl(raw){
-  let u;try{u=new URL(raw)}catch(e){return null}
-  const h=u.hostname.replace(/^www\./,''),p=u.pathname;let m;
-  if(/(^|\.)(wayground|quizizz)\.com$/.test(h))return u.href;
-  if(h==='docs.google.com'&&(m=p.match(/^\/forms\/(?:u\/\d+\/)?d\/(e\/)?([\w-]+)/))){u.pathname=`/forms/d/${m[1]||''}${m[2]}/viewform`;u.searchParams.set('embedded','true');return u.href}
-  if(h==='docs.google.com'&&(m=p.match(/^\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([\w-]+)/)))return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
-  if(h==='drive.google.com'&&(m=p.match(/^\/file\/d\/([\w-]+)/)))return `https://drive.google.com/file/d/${m[1]}/preview`;
-  if(h==='youtube.com'&&u.searchParams.get('v'))return `https://www.youtube.com/embed/${encodeURIComponent(u.searchParams.get('v'))}`;
-  if(h==='youtu.be'&&p.length>1)return `https://www.youtube.com/embed/${encodeURIComponent(p.slice(1))}`;
-  if(h==='quizlet.com'&&(m=p.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(\d{5,})(?:\/|$)/)))return `https://quizlet.com/${m[1]}/flashcards/embed`;
-  return null;
-}
 async function openLive(url,title){
   if(LIVE)await closeLive(true);
   if(P.timer&&!(await stopTimer(true)))return;
@@ -639,8 +620,7 @@ const hideBar=()=>{const b=$('#obar');if(b)b.classList.remove('on')};
 async function openTask(id){
   const t=tasks().find(x=>x.id===id);if(!t||!t.url)return;
   if(P.timer&&P.timer.via==='open'&&P.timer.id===id&&WIN&&!WIN.closed){try{WIN.focus()}catch(e){}return}
-  const emb=embedUrl(t.url);
-  const win=emb?frameHandle(emb,t.title,t.url):popWin(t.url);
+  const win=popWin(t.url);                              // bài nền tảng ngoài luôn mở cửa sổ riêng
   if(!win){toast('Trình duyệt đang chặn cửa sổ bật lên. Em cho phép rồi bấm lại nhé.');return}
   WIN=win;WARN=0;ASK=0;NEXTCHK=900;
   if(P.timer&&P.timer.via==='open'&&P.timer.id===id)return;      // mở lại cửa sổ cho phiên đang chạy
