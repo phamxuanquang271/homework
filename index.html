@@ -475,7 +475,7 @@ function card(t){
   const d=dueInfo(t),p=PF[t.pf]||PF.other,timed=((P.timed||{})[t.id]|0),running=P.timer&&P.timer.id===t.id;
   const metaR=t.done?(t.site?`<span>${t.n}/${t.total} câu</span>`:t.doneMin?`<span>xong · ${t.doneMin} phút</span>`:'<span>xong</span>')
     :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>${t.close?'⏱ '+t.min+' phút · tự đóng':'~'+t.min+' phút'}</span>`:''}${timed>=60?`<span>đã bấm ${Math.round(timed/60)} phút</span>`:''}`;
-  const act=t.site?`<a class="go" href="${esc(t.url)}" data-go>${t.done?'Xem lại':t.n?'Làm tiếp':'Bắt đầu'}</a>`
+  const act=t.site?`<a class="go" href="${esc(t.url)}" target="_blank" data-go title="Mở bài trong tab mới">${t.done?'Xem lại':t.n?'Làm tiếp':'Làm bài'} ↗</a>`
     :`${t.done?'':`<button class="tm ${running?'on':''}" data-tm="${esc(t.id)}" title="${running?'Đang bấm giờ việc này':'Bấm giờ cho việc này'}">${running?'■':'▶'}</button>`}${t.url&&!t.done?`<button class="go out" data-open="${esc(t.id)}">${running&&P.timer.via==='open'?'Đang mở…':'Mở bài'}</button>`:t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
   return `<div class="task ${t.done?'done':d.g==='late'?'late':''}">
     <button class="ck ${t.site?'auto':''}" data-ck="${esc(t.id)}" title="${t.site?'Tự tick khi em làm đủ 100% số câu':t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}">${t.done?'✓':''}</button>
