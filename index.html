@@ -295,7 +295,7 @@ const fbApp=initializeApp(window.__FB);const auth=A.getAuth(fbApp),db=F.getFires
 const D=(c,id)=>F.doc(db,c,id);
 
 /* Nền tảng của từng việc */
-const PF={site:['Trang lớp','#ff7a4d'],ln:['Luyennoi','#6b4bd8'],im:['IELTS MATES','#2f6fd6'],wg:['Wayground','#d6457a'],doc:['File Word','#8a6d4b'],other:['Khác','#7a8a86'],own:['Việc của em','#1f3b36']};
+const PF={site:['Trang lớp','#ff7a4d'],ln:['Luyennoi','#6b4bd8'],im:['IELTS MATES','#2f6fd6'],wg:['Wayground','#d6457a'],doc:['File Word','#8a6d4b'],other:['Khác','#7a8a86'],own:['Tự học','#1f3b36']};
 const pfOf=a=>a.kind==='ext'?(PF[a.pf]?a.pf:'other'):'site';
 
 /* Dữ liệu (không cần đổi luật Firestore):
@@ -403,7 +403,7 @@ async function load(){
   }catch(e){app.innerHTML=`<div class="card">Chưa tải được bài tập (kiểm tra mạng). <button class="go" id="rt">Thử lại</button></div>`;$('#rt').onclick=load}
   finally{loading=false}
 }
-/* gom mọi việc: bài giáo viên giao (trên trang lớp / trang khác) + việc em tự thêm */
+/* gom mọi việc giáo viên giao (trên trang lớp / trang khác) */
 function tasks(){
   const out=[];
   for(const a of (CLS.assign||[])){
@@ -412,7 +412,6 @@ function tasks(){
       out.push({id:a.id,pf,title:a.title,url:a.url,due:a.due||'',min:a.min|0,note:a.note||'',site:true,n,total:a.total|0,done,doneAt:done?1:0});}
     else{const d=(P.done||{})[a.id];out.push({id:a.id,pf,title:a.title,url:a.url||'',due:a.due||'',min:a.min|0,note:a.note||'',close:!!a.close&&(a.min|0)>0,done:!!d,doneAt:d?d.at:0,doneMin:d?d.min:0});}
   }
-  for(const o of (P.own||[]))out.push({id:o.id,pf:'own',title:o.title,due:o.due||'',own:true,done:!!o.done,doneAt:o.done?o.done.at:0,doneMin:o.done?o.done.min:0});
   return out;
 }
 function dueInfo(t){
@@ -467,7 +466,6 @@ function render(){
     <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
       <div class="pills"><button data-f="todo" class="${FILTER==='todo'?'on':''}">Cần làm · ${todo.length}</button><button data-f="done" class="${FILTER==='done'?'on':''}">Đã xong · ${done.length}</button></div></div>
     ${list}
-    <div class="add"><input type="text" id="ownT" maxlength="120" placeholder="＋ Thêm việc của em (ví dụ: xem lại lỗi sai bài Maps)"><input type="date" id="ownD" title="Hạn (không bắt buộc)"><button id="ownAdd">Thêm</button></div>
     <div class="foot">Bài trên trang lớp tự tick khi em làm đủ 100% số câu. · Mã lớp ${esc(PROFILE.cls)} · <a href="#" id="chg">Đổi lớp</a></div>
    </div></div>`;
   bind();
@@ -495,7 +493,6 @@ function bind(){
   $$('[data-tm]').forEach(b=>b.onclick=()=>{if(P.timer&&P.timer.id===b.dataset.tm)return stopTimer();startTimer(b.dataset.tm)});
   $$('[data-del]').forEach(b=>b.onclick=()=>delOwn(b.dataset.del));
   $('#play').onclick=()=>P.timer?stopTimer():startTimer($('#pick').value);
-  $('#ownAdd').onclick=addOwn;$('#ownT').addEventListener('keydown',e=>{if(e.key==='Enter')addOwn()});
   $('#chg').onclick=e=>{e.preventDefault();if(confirm('Rời lớp này và nhập mã lớp khác?')){PROFILE.cls='';HW.save(USER.uid,PROFILE).catch(()=>{});join()}};
   clearInterval(TICK);if(P.timer)TICK=setInterval(()=>{const c=$('#clock');if(c)c.textContent=clock(runSec())},1000);
 }
