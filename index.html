@@ -476,7 +476,7 @@ function render(){
     <div class="timer"><div class="label">Đang học</div>
       <div class="what" id="what">${P.timer?(P.timer.via==='open'?'Đang mở bài: ':'Đang học: ')+esc(P.timer.title)+(P.timer.via==='open'?`<small class="ow">${P.timer.hard&&!P.timer.over?'Cửa sổ tự đóng khi hết '+Math.round(P.timer.lim/60)+' phút':'Tự dừng khi em đóng cửa sổ bài'}</small>`:''):LIVE?'Đang làm bài trên trang lớp: '+esc(LIVE.title)+'<small class="ow">Chỉ đếm lúc em đang thao tác trong bài</small>':'Bấm <b>Làm bài</b> hoặc <b>Mở bài</b> ở danh sách bên cạnh để bắt đầu. Thời gian được đo tự động.'}</div>
       <div class="row"><div class="clock num" id="clock">${P.timer?clock(runSec()):LIVE?clock(liveSec()):'00:00'}</div>${P.timer||LIVE?`<button class="play stop" id="play" title="${P.timer?'Kết thúc và lưu':'Đóng bài'}">■</button>`:''}</div></div>
-    <p class="muted hint">Thời gian chỉ được tính khi em mở bài bằng nút <b>Làm bài</b> / <b>Mở bài</b>. Bài ở trang khác: làm được một nửa thời gian cô giao thì em tự tick được, đủ thời gian thì bài tự tick.</p>
+    <p class="muted hint">Thời gian chỉ được tính khi em mở bài bằng nút <b>Làm bài</b> / <b>Mở bài</b>. Bài ở trang khác: làm được một nửa thời gian thầy/cô giao thì em tự tick được, đủ thời gian thì bài tự tick.</p>
    </div>
    <div class="card todo">
     <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
@@ -529,7 +529,7 @@ async function tick(id){
       if(rec&&rec.added)addTime(d,t.pf,-rec.added,rec.day);
       if(t.own){const o=(d.own||[]).find(o=>o.id===id);if(o)delete o.done}else if(d.done)delete d.done[id]});return}
   if(!t.url){finish(t,0,0);return}                     // việc không có link: không đo được, chỉ đánh dấu xong
-  if(t.tm<t.need/2){toast(`Em cần làm ít nhất ${Math.ceil(t.need/120)} phút (một nửa thời gian cô giao) mới tick được · đang ${Math.floor(t.tm/60)} phút. Bấm "Mở bài" để làm tiếp.`);return}
+  if(t.tm<t.need/2){toast(`Em cần làm ít nhất ${Math.ceil(t.need/120)} phút (một nửa thời gian thầy/cô giao) mới tick được · đang ${Math.floor(t.tm/60)} phút. Bấm "Mở bài" để làm tiếp.`);return}
   if(P.timer&&P.timer.via==='open'&&P.timer.id===id){await endOpen('stop');return}   // kết thúc phiên đang mở rồi tick
   finish(t,Math.round(t.tm/60),0);
 }
@@ -637,7 +637,7 @@ function watch(){
   const el=(Date.now()-tm.start)/1000;
   {const t=tasks().find(x=>x.id===tm.id);
    if(t&&!t.done&&t.need&&t.tm>=t.need&&!AUTOING){AUTOING=1;
-     save(d=>{d.done=d.done||{};if(!d.done[t.id])d.done[t.id]={at:Date.now(),min:Math.round(t.tm/60),added:0,day:dayKey(),auto:1}}).then(()=>{AUTOING=0;toast('✓ Đủ thời gian cô giao · bài đã tự tick xong')})}}
+     save(d=>{d.done=d.done||{};if(!d.done[t.id])d.done[t.id]={at:Date.now(),min:Math.round(t.tm/60),added:0,day:dayKey(),auto:1}}).then(()=>{AUTOING=0;toast('✓ Đủ thời gian thầy/cô giao · bài đã tự tick xong')})}}
   if(FRAME&&FRAME.kind==='ext'){const c=$('#lvC');if(c)c.textContent=clock(Math.min(el,tm.lim))}
   if(WIN&&WIN.closed){WIN=null;endOpen('closed');return}
   if(tm.hard){
@@ -667,7 +667,7 @@ async function endOpen(reason,at){
   const msg={closed:`Đã ghi <b>${HS}</b> cho bài này.`,stop:`Đã ghi <b>${HS}</b> cho bài này.`,limit:`⏰ <b>Hết giờ làm bài</b> · cửa sổ đã đóng · ghi ${HS}.`,cap:`Đồng hồ đã tự dừng sau ${HS}.`,idle:`Không thấy em trả lời nên đồng hồ đã dừng · ghi ${HS}.`}[reason]||'';
   if(reason==='limit'){beep();flash('Hết giờ')}
   let more='';
-  if(t&&t.done)more=t.auto?' ✓ Đủ thời gian cô giao, bài đã <b>tự tick xong</b>.':'';
+  if(t&&t.done)more=t.auto?' ✓ Đủ thời gian thầy/cô giao, bài đã <b>tự tick xong</b>.':'';
   else if(t&&t.need){const left=Math.ceil((t.need-t.tm)/60),half=t.tm>=t.need/2;more=` Còn <b>${left} phút</b> nữa là đủ.`+(half?' Em đã làm hơn một nửa nên có thể tự tick nếu đã xong.':'')}
   banner(msg+more,[['Đã hiểu',()=>{}]]);
   return true;
