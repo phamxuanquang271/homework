@@ -475,7 +475,7 @@ function card(t){
   const d=dueInfo(t),p=PF[t.pf]||PF.other,timed=((P.timed||{})[t.id]|0),running=P.timer&&P.timer.id===t.id;
   const metaR=t.done?(t.site?`<span>${t.n}/${t.total} câu</span>`:t.doneMin?`<span>xong · ${t.doneMin} phút</span>`:'<span>xong</span>')
     :`<span class="due ${d.cls}">${esc(d.txt)}</span>${t.min?`<span>${t.close?'⏱ '+t.min+' phút · tự đóng':'~'+t.min+' phút'}</span>`:''}${timed>=60?`<span>đã bấm ${Math.round(timed/60)} phút</span>`:''}`;
-  const act=t.site?`<a class="go" href="${esc(t.url)}" target="_blank" data-go title="Mở bài trong tab mới">${t.done?'Xem lại':t.n?'Làm tiếp':'Làm bài'} ↗</a>`
+  const act=t.site?`<a class="go" href="${esc(t.url)}" target="_blank" data-go title="Mở bài trong cửa sổ riêng">${t.done?'Xem lại':t.n?'Làm tiếp':'Làm bài'} ↗</a>`
     :`${t.done?'':`<button class="tm ${running?'on':''}" data-tm="${esc(t.id)}" title="${running?'Đang bấm giờ việc này':'Bấm giờ cho việc này'}">${running?'■':'▶'}</button>`}${t.url&&!t.done?`<button class="go out" data-open="${esc(t.id)}">${running&&P.timer.via==='open'?'Đang mở…':'Mở bài'}</button>`:t.url?`<a class="go out" href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>`:''}${t.own?`<button class="del" data-del="${esc(t.id)}" title="Xoá việc này">✕</button>`:''}`;
   return `<div class="task ${t.done?'done':d.g==='late'?'late':''}">
     <button class="ck ${t.site?'auto':''}" data-ck="${esc(t.id)}" title="${t.site?'Tự tick khi em làm đủ 100% số câu':t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}">${t.done?'✓':''}</button>
@@ -487,7 +487,13 @@ function card(t){
 }
 function bind(){
   $$('.pills button').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;render()});
-  $$('[data-go]').forEach(a=>a.addEventListener('click',share));
+  $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{share();
+    /* bài trên trang lớp: mở cửa sổ bật lên (trang bài tự đếm giờ); bị chặn thì để link mở tab mới như thường */
+    const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.7));
+    const win=window.open(a.href,'hwlesson',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`);
+    if(!win)return;e.preventDefault();try{win.focus()}catch(x){}
+    clearInterval(LWATCH);LWATCH=setInterval(()=>{if(win.closed){clearInterval(LWATCH);load()}},1000);
+  }));
   $$('[data-ck]').forEach(b=>b.onclick=()=>tick(b.dataset.ck));
   $$('[data-open]').forEach(b=>b.onclick=()=>openTask(b.dataset.open));
   $$('[data-tm]').forEach(b=>b.onclick=()=>{if(P.timer&&P.timer.id===b.dataset.tm)return stopTimer();startTimer(b.dataset.tm)});
@@ -546,7 +552,7 @@ async function stopTimer(quiet){
   return ok;
 }
 /* Mở bài ở trang khác trong cửa sổ bật lên: tự đếm giờ, tự dừng khi đóng; bài có hạn giờ thì tự đóng */
-let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0;
+let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0,LWATCH=null;
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.9);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1)}catch(e){}}
 let FLASH=null;const T0=document.title;
 function flash(msg){clearInterval(FLASH);let i=0;FLASH=setInterval(()=>{document.title=(i++%2)?T0:'⏰ '+msg},900);addEventListener('focus',()=>{clearInterval(FLASH);document.title=T0},{once:true})}
