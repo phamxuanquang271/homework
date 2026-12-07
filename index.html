@@ -148,6 +148,8 @@ button.av{border:0;padding:0;cursor:pointer;font-size:15px}button.av:hover{box-s
 #lv .lvc{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:600;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px;flex:none}
 #lv .lvc i{width:8px;height:8px;border-radius:50%;background:#6fcf97;box-shadow:0 0 0 3px rgba(111,207,151,.25)}
 #lv.idle .lvc i{background:#f5b335;box-shadow:none}
+#lv .lvp{color:#ffd5c4;font-size:12.5px;white-space:nowrap;flex:none}
+@media(max-width:700px){#lv .lvp{font-size:11.5px;white-space:normal;max-width:110px;line-height:1.2}}
 #lv .lvd{border:0;background:var(--coral);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;flex:none}
 #lv iframe{flex:1;border:0;width:100%;background:#fff}
 @media(max-width:520px){#lv .lvd{display:none}}
@@ -575,15 +577,46 @@ function hookFrame(w){                                  // nghe thao tác trong 
     w.addEventListener('load',()=>{try{[...w.document.querySelectorAll('iframe')].forEach(x=>{x.addEventListener('load',()=>hookFrame(x.contentWindow));hookFrame(x.contentWindow)})}catch(e){}});
   }catch(e){}
 }
+let FRAME=null;   // {kind:'site'} hoặc {kind:'ext',h,orig}
+function frameEl(){
+  let v=$('#lv');if(v)return v;
+  v=document.createElement('div');v.id='lv';v.innerHTML=`<div class="lvbar"><button id="lvX" title="Đóng bài">✕</button><b id="lvT"></b><a href="#" id="lvP" class="lvp" hidden>Bài không hiện? Mở cửa sổ riêng</a><span class="lvc"><i></i><span id="lvC">00:00</span></span><button id="lvD" class="lvd">Xong, đóng bài</button></div><iframe id="lvF" title="Bài học" allow="autoplay; fullscreen; microphone; camera; clipboard-write"></iframe>`;document.body.appendChild(v);
+  const cl=()=>{if(FRAME&&FRAME.kind==='ext')FRAME.h.close();else closeLive()};
+  $('#lvX').onclick=cl;$('#lvD').onclick=cl;
+  $('#lvP').onclick=e=>{e.preventDefault();if(!FRAME||FRAME.kind!=='ext')return;const w=popWin(FRAME.orig);if(!w){toast('Trình duyệt đang chặn cửa sổ bật lên. Em cho phép rồi bấm lại nhé.');return}
+    hideFrame();WIN=w;toast('Đã chuyển sang cửa sổ riêng · đồng hồ vẫn chạy tiếp')};
+  $('#lvF').addEventListener('load',()=>{if(FRAME&&FRAME.kind==='site')try{hookFrame($('#lvF').contentWindow)}catch(e){}});
+  return v;
+}
+function showFrame(url,title,kind){const v=frameEl();$('#lvT').textContent=title;$('#lvC').textContent='00:00';$('#lvP').hidden=kind!=='ext';
+  v.classList.remove('idle');$('#lvF').src=url;v.classList.add('on');document.documentElement.style.overflow='hidden'}
+function hideFrame(){const v=$('#lv');if(v)v.classList.remove('on');document.documentElement.style.overflow='';const f=$('#lvF');if(f)f.src='about:blank';FRAME=null}
+function popWin(url){const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.64));
+  return window.open(url,'hwtask',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`)}
+/* bài ở nền tảng ngoài mở trong khung: trả về "cửa sổ giả" để phần đếm giờ / tự đóng dùng chung */
+function frameHandle(url,title,orig){
+  if(LIVE)closeLive(true);
+  const h={closed:false,close(){if(FRAME&&FRAME.h===h)hideFrame();this.closed=true},focus(){}};
+  FRAME={kind:'ext',h,orig};showFrame(url,title,'ext');return h;
+}
+/* link nhúng chính thức của các nền tảng cho phép (không có thì trả null → mở cửa sổ riêng) */
+function embedUrl(raw){
+  let u;try{u=new URL(raw)}catch(e){return null}
+  const h=u.hostname.replace(/^www\./,''),p=u.pathname;let m;
+  if(/(^|\.)(wayground|quizizz)\.com$/.test(h))return u.href;
+  if(h==='docs.google.com'&&(m=p.match(/^\/forms\/(?:u\/\d+\/)?d\/(e\/)?([\w-]+)/))){u.pathname=`/forms/d/${m[1]||''}${m[2]}/viewform`;u.searchParams.set('embedded','true');return u.href}
+  if(h==='docs.google.com'&&(m=p.match(/^\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([\w-]+)/)))return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
+  if(h==='drive.google.com'&&(m=p.match(/^\/file\/d\/([\w-]+)/)))return `https://drive.google.com/file/d/${m[1]}/preview`;
+  if(h==='youtube.com'&&u.searchParams.get('v'))return `https://www.youtube.com/embed/${encodeURIComponent(u.searchParams.get('v'))}`;
+  if(h==='youtu.be'&&p.length>1)return `https://www.youtube.com/embed/${encodeURIComponent(p.slice(1))}`;
+  if(h==='quizlet.com'&&(m=p.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(\d{5,})(?:\/|$)/)))return `https://quizlet.com/${m[1]}/flashcards/embed`;
+  return null;
+}
 async function openLive(url,title){
   if(LIVE)await closeLive(true);
   if(P.timer&&!(await stopTimer(true)))return;
-  let v=$('#lv');if(!v){v=document.createElement('div');v.id='lv';v.innerHTML=`<div class="lvbar"><button id="lvX" title="Đóng bài">✕</button><b id="lvT"></b><span class="lvc"><i></i><span id="lvC">00:00</span></span><button id="lvD" class="lvd">Xong, đóng bài</button></div><iframe id="lvF" title="Bài học" allow="autoplay; fullscreen; microphone"></iframe>`;document.body.appendChild(v);
-    $('#lvX').onclick=()=>closeLive();$('#lvD').onclick=()=>closeLive();
-    $('#lvF').addEventListener('load',()=>{try{hookFrame($('#lvF').contentWindow)}catch(e){}});}
-  $('#lvT').textContent=title;$('#lvC').textContent='00:00';
-  LIVE={title,start:Date.now(),act:Date.now(),acc:0,tot:0};
-  $('#lvF').src=url;v.classList.add('on');document.documentElement.style.overflow='hidden';render();
+  FRAME={kind:'site'};showFrame(url,title,'site');
+  LIVE={title,start:Date.now(),act:Date.now(),acc:0,tot:0};render();
 }
 setInterval(()=>{if(!LIVE)return;
   if(document.visibilityState==='visible'&&Date.now()-LIVE.act<90000){LIVE.acc+=5;LIVE.tot+=5;const c=$('#lvC');if(c)c.textContent=clock(LIVE.tot);$('#lv')?.classList.remove('idle')}
@@ -593,8 +626,8 @@ async function flushLive(){if(!LIVE||LIVE.acc<5||LIVE.busy)return;const add=LIVE
   try{P=await HW.mutate(USER.uid,d=>{addTime(d,'site',add)})}catch(e){L.acc+=add}finally{L.busy=0}}
 setInterval(flushLive,60000);
 addEventListener('pagehide',()=>{flushLive()});
-async function closeLive(silent){if(!LIVE)return;const v=$('#lv');if(v)v.classList.remove('on');document.documentElement.style.overflow='';
-  const f=$('#lvF');if(f)f.src='about:blank';await flushLive();const t=LIVE.tot;LIVE=null;
+async function closeLive(silent){if(!LIVE)return;if(FRAME&&FRAME.kind==='site')hideFrame();
+  await flushLive();const t=LIVE.tot;LIVE=null;
   if(!silent){if(t>=60)toast(`Đã ghi ${hm(t)} học trên trang lớp`);load()}}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.9);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1)}catch(e){}}
 let FLASH=null;const T0=document.title;
@@ -606,8 +639,8 @@ const hideBar=()=>{const b=$('#obar');if(b)b.classList.remove('on')};
 async function openTask(id){
   const t=tasks().find(x=>x.id===id);if(!t||!t.url)return;
   if(P.timer&&P.timer.via==='open'&&P.timer.id===id&&WIN&&!WIN.closed){try{WIN.focus()}catch(e){}return}
-  const W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(Math.min(1280,W*.64));
-  const win=window.open(t.url,'hwtask',`popup,width=${w},height=${Math.round(H*.92)},left=${W-w},top=0`);
+  const emb=embedUrl(t.url);
+  const win=emb?frameHandle(emb,t.title,t.url):popWin(t.url);
   if(!win){toast('Trình duyệt đang chặn cửa sổ bật lên. Em cho phép rồi bấm lại nhé.');return}
   WIN=win;WARN=0;ASK=0;NEXTCHK=900;
   if(P.timer&&P.timer.via==='open'&&P.timer.id===id)return;      // mở lại cửa sổ cho phiên đang chạy
@@ -620,6 +653,7 @@ async function openTask(id){
 function watch(){
   const tm=P.timer;if(!tm||tm.via!=='open'||ENDING)return;
   const el=(Date.now()-tm.start)/1000;
+  if(FRAME&&FRAME.kind==='ext'){const c=$('#lvC');if(c)c.textContent=clock(Math.min(el,tm.lim))}
   if(WIN&&WIN.closed){WIN=null;endOpen('closed');return}
   if(tm.hard){
     if(!WARN&&el>=tm.lim-120&&tm.lim>180){WARN=1;beep();flash('Còn 2 phút');banner('⏰ <b>Còn 2 phút</b> là hết giờ làm bài. Em nhớ nộp bài trước khi cửa sổ tự đóng nhé.',[['Đã hiểu',()=>{}]])}
@@ -642,7 +676,8 @@ async function endOpen(reason,at){
   ENDING=0;WARN=0;ASK=0;if(!ok)return false;
   if(reason==='switch')return true;
   const t=tasks().find(x=>x.id===tm.id);
-  const msg={closed:`Đã ghi <b>${hm(s)}</b> cho bài này.`,stop:`Đã ghi <b>${hm(s)}</b> cho bài này.`,limit:`⏰ <b>Hết giờ làm bài</b> · cửa sổ đã đóng · ghi ${hm(s)}.`,cap:`Đồng hồ đã tự dừng sau ${hm(s)}.`,idle:`Không thấy em trả lời nên đồng hồ đã dừng · ghi ${hm(s)}.`}[reason]||'';
+  const HS=s<60?'chưa tới 1 phút':hm(s);
+  const msg={closed:`Đã ghi <b>${HS}</b> cho bài này.`,stop:`Đã ghi <b>${HS}</b> cho bài này.`,limit:`⏰ <b>Hết giờ làm bài</b> · cửa sổ đã đóng · ghi ${HS}.`,cap:`Đồng hồ đã tự dừng sau ${HS}.`,idle:`Không thấy em trả lời nên đồng hồ đã dừng · ghi ${HS}.`}[reason]||'';
   if(reason==='limit'){beep();flash('Hết giờ')}
   if(t&&!t.done)banner(msg+' Em đã <b>làm xong / nộp</b> bài này chưa?',[['Xong rồi',()=>tick(t.id)],['Chưa, lát làm tiếp',()=>{}]]);
   else toast(msg.replace(/<[^>]+>/g,''));
