@@ -346,6 +346,7 @@ let USER=null,PROFILE=null,BUSY=false,CLS=null,P={},LES={},GOAL=60,FILTER='todo'
 A.onAuthStateChanged(auth,async u=>{
   if(BUSY)return;USER=u;
   if(!u){PROFILE=null;who();login();return}
+  if(u.isAnonymous||(u.providerData&&u.providerData.length&&!u.providerData.some(x=>x.providerId==='password'))){await A.signOut(auth).catch(()=>{});return}  // chỉ dùng tài khoản thầy/cô cấp (bỏ Google / ẩn danh)
   try{PROFILE=await HW.me(u.uid)}catch(e){PROFILE=null}
   const h=LS.get('hw:me');
   if(!PROFILE&&h&&h.uid===u.uid)PROFILE={name:h.name,cls:'',mode:h.mode};
