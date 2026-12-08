@@ -900,7 +900,7 @@ async function load(){
     let items=[];
     try{const d=await CFG.read(u.p+'_progress',uid);if(d&&d[u.p+':wb'])items=(JSON.parse(d[u.p+':wb'])||{}).items||[]}catch(e){}
     try{const l=JSON.parse(localStorage.getItem(u.p+':wb')||'null');if(l&&l.items){const seen=new Set(items.map(x=>x.id));l.items.forEach(x=>{if(!seen.has(x.id))items.push(x)})}}catch(e){}  // máy này có thể mới hơn
-    items.forEach(x=>{if(!x||!x.w||!x.m||!x.m.vi)return;const key=u.p+':'+x.id;if(!map.has(key))map.set(key,{key,u:u.p,uname:u.name,w:x.w,m:x.m,src:x.src||'',bad:/^Làm sai/.test(x.src||'')})});
+    items.forEach(x=>{if(!x||!x.w||!x.m||!x.m.vi)return;const key=u.p+':'+x.id;if(!map.has(key))map.set(key,{key,u:u.p,uname:u.name,w:x.w,m:x.m,src:x.src||'',bad:/^(Làm sai|Chưa thuộc)/.test(x.src||''),tag:/^Làm sai/.test(x.src||'')?'làm sai':/^Chưa thuộc/.test(x.src||'')?'chưa thuộc':''})});
   }
   ITEMS=[...map.values()];return ITEMS;
 }
@@ -1038,7 +1038,7 @@ function show(){
   if(S.i>=S.q.length)return end();
   const c=S.q[S.i],it=c.it;c.k=c.k||kindFor(it,P);S.ans=false;S.ts=Date.now();
   $('#srsC').textContent=Math.min(S.i+1,S.q.length)+' / '+S.q.length;$('#srsB').style.width=(S.i/S.q.length*100)+'%';
-  const sp=span(it.w,it.m.ex),src=`<em>${esc(it.uname)}${it.bad?' · làm sai':''}</em>`;
+  const sp=span(it.w,it.m.ex),src=`<em>${esc(it.uname)}${it.tag?' · '+it.tag:''}</em>`;
   let body='',lab='';
   if(c.k==='mean'){lab='Từ nào có nghĩa này?';body=`<span class="vi">“${esc(it.m.vi)}”</span>`}
   else if(c.k==='listen'){lab='Nghe và chọn từ đúng';body=`<button class="srsPlay" id="srsPl" aria-label="Nghe lại">🔊</button>`}
