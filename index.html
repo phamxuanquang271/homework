@@ -516,7 +516,7 @@ function render(){
     <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
       <div class="pills"><button data-f="todo" class="${FILTER==='todo'?'on':''}">Cần làm · ${todo.length}</button><button data-f="done" class="${FILTER==='done'?'on':''}">Đã xong · ${done.length}</button></div></div>
     ${list}
-    <div class="foot">Bài trên trang lớp tự tick khi em làm đủ 100% số câu; bài ở trang khác tự tick khi đủ thời gian. · Mã lớp ${esc(PROFILE.cls)} · <a href="#" id="chg">Đổi lớp</a></div>
+    <div class="foot">Bài trên trang lớp tự tick khi em làm đủ 100% số câu; bài ở trang khác tự tick khi đủ thời gian. · Mã lớp ${esc(PROFILE.cls)}</div>
    </div></div>`;
   bind();
 }
@@ -551,7 +551,6 @@ function bind(){
   $$('[data-tm]').forEach(b=>b.onclick=()=>{if(P.timer&&P.timer.id===b.dataset.tm)return stopTimer();startTimer(b.dataset.tm)});
   $$('[data-del]').forEach(b=>b.onclick=()=>delOwn(b.dataset.del));
   if($('#play'))$('#play').onclick=()=>P.timer?stopTimer():LIVE?closeLive():0;
-  $('#chg').onclick=e=>{e.preventDefault();if(confirm('Rời lớp này và nhập mã lớp khác?')){PROFILE.cls='';HW.save(USER.uid,PROFILE).catch(()=>{});join()}};
   clearInterval(TICK);if(P.timer||LIVE)TICK=setInterval(()=>{const c=$('#clock');if(c)c.textContent=clock(P.timer?runSec():liveSec())},1000);
 }
 const save=async fn=>{try{P=await HW.mutate(USER.uid,fn);render();return true}catch(e){toast('Chưa lưu được (kiểm tra mạng) rồi thử lại.');return false}};
