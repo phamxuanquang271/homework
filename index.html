@@ -441,7 +441,7 @@ let SRSOK=false;
 async function srsInit(){
   if(!window.SRS)return;
   if(!SRSOK){SRS.setup({units:window.__SRSU||[{p:'u1',name:'Unit 1',audio:'../unit1-selfstudy/unit1-vocab-audio.js'},{p:'u2',name:'Unit 2',audio:'../unit2-selfstudy/unit2-vocab-audio.js'}],
-    uid:()=>USER.uid,getP:()=>P,fill:true,
+    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
     addTime:(Q,sec)=>addTime(Q,'site',sec),onDone:()=>render()});SRSOK=true}
@@ -925,7 +925,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
          await SRS.load() · SRS.cardHTML() · SRS.bind(root) · SRS.open() · SRS.stats(P, items) (trang giáo viên)
    ====================================================================== */
 (function(){
-const INT=[0,1,3,7,14,30,60],MAXN=20,MAXNEW=10,FAST=1500;
+const INT=[0,1,3,7,14,30,60],MAXN=20,MAXNEW=10,FAST=1500,MAXR=5,RGAP=14;   // MAXR thẻ ngẫu nhiên mỗi lượt; từ đã kiểm tra đúng thì RGAP ngày sau mới rút lại
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -933,7 +933,7 @@ const day=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.get
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim();
-let CFG=null,ITEMS=[],AUD={},audP={},NEED=[],filling=false;
+let CFG=null,ITEMS=[],AUD={},audP={},NEED=[],filling=false,RAND=[],LISTP=null;
 
 /* ---------- tìm cụm từ trong câu ví dụ (giống kit/vocabgate.js) ---------- */
 const PREP=new Set(['in','on','at','to','of','for','from','with','up','out','off','into','by','as','a','an','the','over','about','down','away','back']);
@@ -954,18 +954,33 @@ function span(t,ex){
   return [g[0],g[1]];
 }
 
+/* ---------- bộ từ vựng của các Unit (cho thẻ kiểm tra ngẫu nhiên) ---------- */
+function loadLists(){if(window.__VOCL||!CFG.lists)return Promise.resolve();
+  if(!LISTP)LISTP=new Promise(r=>{const s=document.createElement('script');s.src=CFG.lists;s.onload=r;s.onerror=r;document.head.appendChild(s)});return LISTP}
 /* ---------- gom từ từ sổ từ các Unit ---------- */
 async function load(){
   const uid=CFG.uid(),map=new Map(),M=(CFG.getP()||{}).srsM||{};NEED=[];
+  const asg=new Set(CFG.assigned?CFG.assigned():[]),VOC={};
+  if(asg.size)await loadLists();
   for(const u of CFG.units){
-    let items=[];
-    try{const d=await CFG.read(u.p+'_progress',uid);if(d&&d[u.p+':wb'])items=(JSON.parse(d[u.p+':wb'])||{}).items||[]}catch(e){}
+    let items=[],d=null;
+    try{d=await CFG.read(u.p+'_progress',uid);if(d&&d[u.p+':wb'])items=(JSON.parse(d[u.p+':wb'])||{}).items||[]}catch(e){}
+    // từ vựng đã học (thẻ Đã thuộc) của Unit được giao cho lớp: nguồn rút thẻ kiểm tra ngẫu nhiên
+    if(asg.has(u.p)&&window.__VOCL&&window.__VOCL[u.p]){let k={};
+      try{k={...((JSON.parse((d&&d[u.p+':voc'])||'null')||{}).k||{})}}catch(e){}
+      try{Object.assign(k,(JSON.parse(localStorage.getItem(u.p+':voc')||'null')||{}).k||{})}catch(e){}
+      VOC[u.p]=window.__VOCL[u.p].filter(w=>k[w.id]&&w.vi)}
     try{const l=JSON.parse(localStorage.getItem(u.p+':wb')||'null');if(l&&l.items){const seen=new Set(items.map(x=>x.id));l.items.forEach(x=>{if(!seen.has(x.id))items.push(x)})}}catch(e){}  // máy này có thể mới hơn
     items.forEach(x=>{if(!x||!x.w)return;const key=u.p+':'+x.id;
       const m=x.m&&x.m.vi?x.m:M[key];   // nghĩa từ sổ từ, hoặc nghĩa Góc học đã tra bằng AI (hw_progress.srsM)
       if(!m||!m.vi){if(!NEED.some(n=>n.key===key))NEED.push({key,w:x.w,ctx:x.ctx||''});return}
       if(!map.has(key))map.set(key,{key,u:u.p,uname:u.name,w:x.w,m,src:x.src||'',bad:/^(Làm sai|Chưa thuộc)/.test(x.src||''),tag:/^Làm sai/.test(x.src||'')?'làm sai':/^Chưa thuộc/.test(x.src||'')?'chưa thuộc':''})});
   }
+  // thẻ ngẫu nhiên: từ đã vào lịch ôn (vì làm sai lúc kiểm tra) thì ôn như mọi từ; từ chưa kiểm tra / kiểm tra đúng đã lâu thì vào RAND
+  const P=CFG.getP()||{},SR=P.srs||{},RD=P.srsR||{},cut=plus(-RGAP);RAND=[];
+  for(const u of CFG.units)(VOC[u.p]||[]).forEach(w=>{const key=u.p+':'+norm(w.t);if(map.has(key))return;
+    const it={key,u:u.p,uname:u.name,w:w.t,m:{pos:w.pos||'',ipa:w.ipa||'',vi:w.vi,en:w.en||'',ex:w.ex||'',exVi:w.tr||'',vid:w.id,hl:w.hl},src:'Kiểm tra ngẫu nhiên',bad:false,tag:'ngẫu nhiên',rnd:1};
+    if(SR[key])map.set(key,it);else if(!RD[key]||RD[key]<=cut)RAND.push(it)});
   ITEMS=[...map.values()];if(CFG.fill&&NEED.length)setTimeout(fillMeanings,0);return ITEMS;
 }
 /* ---------- từ chưa có nghĩa: tra bằng AI (Groq, nhiều khoá qua window.AIF), lưu vào hw_progress.srsM ---------- */
@@ -1048,6 +1063,12 @@ const css=document.createElement('style');css.textContent=`
 .srsT .vi{color:#1f3b36;font-weight:700}
 .srsT .gap{display:inline-block;min-width:80px;border-bottom:2.5px solid #ff7a4d;color:#1f3b36;font-weight:700;text-align:center;cursor:pointer}
 .srsTr{margin-top:8px;font-size:14px;color:#8a8377}
+.srsSen{margin-top:14px;border:1.5px dashed #e0b23f;background:#fff9e8;border-radius:16px;padding:12px 14px}
+.srsSen .h{font-weight:700;color:#7a5a10;font-size:14.5px;margin-bottom:6px}.srsSen .h small{font-weight:500;color:#8a8377}
+.srsSen textarea{width:100%;box-sizing:border-box;min-height:64px;border:1.5px solid #e3dccd;border-radius:12px;padding:10px 12px;font:15px 'Be Vietnam Pro',system-ui,sans-serif;resize:vertical;background:#fff}
+.srsSen textarea:focus{outline:none;border-color:#1f3b36}
+.srsSen .r{display:flex;gap:10px;align-items:center;margin-top:8px}.srsSen .r button{border:0;background:#e0b23f;color:#3b2a05;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer}.srsSen .r button:disabled{opacity:.5}
+.srsSen .fb{margin-top:10px;font-size:14.5px;line-height:1.5}.srsSen .fb.pass{color:#245a3a}.srsSen .fb.fail{color:#8a2a1c}.srsSen .fb .bt{margin-top:4px;color:#5d574c}
 .srsPlay{display:block;margin:4px auto;border:0;border-radius:999px;width:78px;height:78px;font-size:30px;background:#1f3b36;color:#fff;cursor:pointer;box-shadow:0 4px 0 #142824}
 .srsOpts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 @media(max-width:520px){.srsOpts{grid-template-columns:1fr}}
@@ -1074,8 +1095,8 @@ const css=document.createElement('style');css.textContent=`
 
 /* ---------- ô trên dashboard ---------- */
 function cardHTML(){
-  const P=CFG.getP(),s=stats(P),list=dueList(P),n=list.length;
-  if(!s.total)return `<div class="srsCard"><div class="label">Ôn từ vựng</div><h2>🧠 Sổ từ của em đang trống</h2><p class="muted">Khi học trên trang Unit, từ em thêm vào sổ và từ làm sai trong bài kiểm tra từ vựng sẽ được đưa vào đây để ôn theo lịch.</p></div>`;
+  const P=CFG.getP(),s=stats(P),list=dueList(P),rt=RAND.length&&!Object.values(P.srsR||{}).includes(day())?Math.min(MAXR,RAND.length):0,n=list.length+rt;   // thẻ ngẫu nhiên: mỗi ngày tính là việc cần làm cho đến khi đã kiểm tra một lượt
+  if(!s.total&&!RAND.length)return `<div class="srsCard"><div class="label">Ôn từ vựng</div><h2>🧠 Sổ từ của em đang trống</h2><p class="muted">Khi học trên trang Unit, từ em thêm vào sổ và từ làm sai trong bài kiểm tra từ vựng sẽ được đưa vào đây để ôn theo lịch.</p></div>`;
   const nx=s.next?`Lượt tới: ${s.next.d===plus(1)?'ngày mai':s.next.d.split('-').reverse().slice(0,2).join('/')} · ${s.next.c} từ`:'';
   return `<div class="srsCard"><div class="label">Ôn từ vựng</div>
     ${n?`<div class="srsBig"><b class="num">${n}</b><span>từ cần ôn hôm nay</span></div>`:`<h2>✓ Hôm nay em đã ôn xong</h2><p class="muted">${nx}</p>`}
@@ -1091,22 +1112,25 @@ function ui(){
   M.innerHTML='<div class="srsBox" role="dialog" aria-modal="true"><div class="srsTop"><b>🧠 Ôn từ vựng</b><span id="srsC"></span><button id="srsX">Đóng</button></div><div class="srsBar"><i id="srsB"></i></div><div class="srsBody" id="srsBd"></div></div>';
   document.body.appendChild(M);$('#srsX').onclick=close;
   document.addEventListener('keydown',e=>{if(!S||M.hidden)return;if(e.key==='Escape'){close();return}
-    const t=e.target;if(t&&t.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();const c=$('#srsChk')||$('#srsNx');if(c)c.click()}return}
+    const t=e.target;if(t&&t.tagName==='TEXTAREA'){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();const c=$('#srsSc');if(c)c.click()}return}
+    if(t&&t.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();const c=$('#srsChk')||$('#srsNx');if(c)c.click()}return}
     if(/^[1-4]$/.test(e.key)&&!S.ans){const b=document.querySelectorAll('#srsBd .srsO')[+e.key-1];if(b)b.click()}
     else if(e.key==='Enter'&&S.ans){e.preventDefault();const b=$('#srsNx');if(b)b.click()}});
 }
 async function open(){
   ui();const P=CFG.getP();let list=dueList(P);
   if(!list.length)list=shuf(ITEMS).sort((a,b)=>((st(P,a.key)||{}).b|0)-((st(P,b.key)||{}).b|0)).slice(0,10);  // ôn thêm: ưu tiên hộp thấp
+  list=shuf([...list,...shuf(RAND).slice(0,MAXR)]);   // trộn thêm thẻ kiểm tra ngẫu nhiên từ các bài đã giao
   if(!list.length)return;
   M.hidden=false;document.body.style.overflow='hidden';$('#srsBd').innerHTML='<p class="muted" style="text-align:center">Đang chuẩn bị…</p>';
   await Promise.all([...new Set(list.map(i=>i.u))].map(loadAudio));
-  S={q:list.map(it=>({it,tries:0})),i:0,first:{},t0:Date.now(),res:{},total:list.length};
+  S={q:list.map(it=>({it,tries:0})),i:0,first:{},t0:Date.now(),res:{},total:list.length,sent:{}};
   show();
 }
 function kindFor(it,P){
   const s=st(P,it.key)||{b:0,lap:0},pool=ITEMS.filter(x=>x.key!==it.key&&x.m.vi!==it.m.vi),sp=span(it.w,it.m.ex);
   if(s.b>=4||s.lap>=3)return sp||it.m.vi?'type':'mean';
+  if(it.rnd&&!st(P,it.key))return sp&&pool.length>=3?'gap':pool.length>=3?'mean':'type';   // thẻ ngẫu nhiên: hỏi trong câu ví dụ
   if(s.b>=2&&sp&&pool.length>=3)return 'gap';
   if(pool.length<3)return 'type';
   return hasAud(it)&&Math.random()<.45?'listen':'mean';
@@ -1161,7 +1185,41 @@ function pick(ok,el,val){
     `<button class="srsNext" id="srsNx">${S.i+1<S.q.length?'Câu tiếp →':'Xem kết quả →'}</button>`;
   const sb=$('#srsA [data-say]');if(sb)sb.onclick=()=>say(it);
   $('#srsNx').onclick=()=>{S.i++;show()};
+  const s0=st(CFG.getP(),it.key)||{lap:0};
+  if(!S.sent[it.key]&&(s0.lap>=3||(s0.lap>=2&&!good)))sentence(it);   // từ hay quên: đặt câu để nhớ cách dùng
   if(c.k!=='listen'){const me=c;setTimeout(()=>{if(S&&S.q[S.i]===me)say(it)},window.SFX&&SFX.on()?(good?600:400):0)}  // đọc từ sau tiếng đúng/sai cho khỏi chồng tiếng
+}
+/* ---------- từ hay quên: học sinh đặt câu, AI chấm (offline: kiểm tra có từ + đủ dài) ---------- */
+function sentence(it){
+  S.sent[it.key]={n:0,p:0,x:''};const nx=$('#srsNx');nx.disabled=true;
+  nx.insertAdjacentHTML('beforebegin',`<div class="srsSen"><div class="h">✍️ Từ này em hay quên: đặt một câu của riêng em với “${esc(it.w)}” <small>(không chép câu ví dụ)</small></div>
+    <textarea id="srsSt" placeholder="Viết câu tiếng Anh có dùng “${esc(it.w)}”…"></textarea><div class="r"><button id="srsSc">Kiểm tra câu</button><span class="srsKeys" style="margin:0">Ctrl/⌘ + Enter</span></div><div class="fb" id="srsSf"></div></div>`);
+  const ta=$('#srsSt');setTimeout(()=>ta.focus(),60);
+  $('#srsSc').onclick=async()=>{const x=ta.value.trim();if(!x)return ta.focus();const R=S.sent[it.key];R.n++;R.x=x;
+    const b=$('#srsSc'),fb=$('#srsSf');b.disabled=true;fb.className='fb';fb.textContent='Đang đọc câu của em…';
+    let r;try{r=await judge(it,x)}catch(e){r=offJudge(it,x)}
+    if(!S||!S.sent[it.key])return;R.p=r.pass?1:0;b.disabled=false;if(window.SFX)SFX.play(r.pass?'ok':'bad');
+    fb.className='fb '+(r.pass?'pass':'fail');
+    fb.innerHTML=`<b>${r.pass?'✓ Đạt':'✗ Chưa đạt'}${r.offline?' (chấm tạm, chưa có mạng)':''}</b> ${esc(r.feedback||'')}${r.better?`<div class="bt">Gợi ý: ${esc(r.better)}</div>`:''}${!r.pass&&R.n>=3?'<div class="bt">Đã thử 3 lần: đọc câu gợi ý rồi em sang câu tiếp nhé.</div>':''}`;
+    if(r.pass||R.n>=3){$('#srsNx').disabled=false;if(r.pass)b.disabled=true}};
+}
+async function judge(it,text){
+  if(!window.AIF||!window.AIF.count)throw new Error('no key');
+  const sys=`You are a kind English teacher for Vietnamese learners (B2–C1). Check ONE sentence the learner wrote with a target word they often forget.
+Target: "${it.w}" (${it.m.pos||''}). Meaning: ${it.m.en||''} (Vietnamese: ${it.m.vi}).
+Example the learner already saw (they must NOT copy it): "${it.m.ex||''}"
+Rules: pass=true when the target word/phrase (any correct grammatical form) is used with this meaning, the sentence is understandable English, and it is the learner's own sentence (not the example with only tiny changes). Minor grammar slips do NOT fail it, but mention them. pass=false if the target is missing, used with a wrong meaning, copied from the example, too vague to show the meaning, or the sentence makes no sense.
+Reply JSON only: {"pass":true|false,"feedback":"1-2 short, encouraging sentences in Vietnamese explaining what is right/wrong","better":"a natural corrected version of the learner's own sentence (same idea)"}`;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  try{const res=await window.AIF('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai/gpt-oss-120b',temperature:.2,max_completion_tokens:700,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:text}]})});
+    if(!res.ok)throw new Error('http '+res.status);const j=await res.json();return JSON.parse(j.choices[0].message.content)}
+  finally{clearTimeout(tm)}
+}
+function offJudge(it,text){
+  const key=it.w.toLowerCase().replace(/\b(sb|sth|one's|sb's|doing)\b/g,' ').split(/[^a-z'-]+/).filter(x=>x.length>2)[0]||it.w.toLowerCase(),k=key.slice(0,Math.max(3,key.length-2));
+  const has=text.toLowerCase().includes(k),long=text.split(/\s+/).length>=6,copy=it.m.ex&&norm(text)===norm(it.m.ex);
+  return {pass:has&&long&&!copy,offline:true,feedback:copy?'Câu này giống câu ví dụ. Em hãy viết câu của riêng mình.':has?(long?'Câu có dùng từ cần nhớ. Khi có mạng sẽ được nhận xét kỹ hơn.':'Câu hơi ngắn, viết ít nhất 6 từ nhé.'):`Câu chưa có “${it.w}”.`};
 }
 async function end(){
   const sec=Math.round((Date.now()-S.t0)/1000),t=day(),F=S.first,keys=Object.keys(F);
@@ -1171,25 +1229,31 @@ async function end(){
   $('#srsBd').innerHTML='<p class="muted" style="text-align:center">Đang lưu…</p>';
   try{await CFG.mutate(P=>{
     P.srs=P.srs||{};
-    keys.forEach(k=>{const r=F[k],s=P.srs[k]||{b:0,n:0,ok:0,lap:0,fw:0,ms:0,first:t};
+    P.srsR=P.srsR||{};const RK=new Set(RAND.map(x=>x.key));
+    keys.forEach(k=>{const r=F[k];
+      if(RK.has(k)&&!P.srs[k]){P.srsR[k]=t;if(r.ok)return}   // thẻ ngẫu nhiên: đúng → chỉ ghi ngày kiểm tra; sai → vào lịch ôn như từ làm sai
+      const s=P.srs[k]||{b:0,n:0,ok:0,lap:0,fw:0,ms:0,first:t};
       s.n++;s.ms=Math.round(((s.ms||0)*(s.n-1)+Math.min(r.ms,60000))/s.n);s.last=t;
       if(r.ok){s.ok++;if(!slow(k))s.b=Math.min(6,s.b+1);s.due=plus(Math.max(1,INT[s.b]))}
       else{s.lap++;if(r.ms<FAST)s.fw=(s.fw||0)+1;s.b=s.b>=3?1:0;s.due=plus(1)}
+      const sn=S.sent[k];if(sn&&sn.n){s.sen={x:sn.x,p:sn.p,d:t};s.sn=(s.sn|0)+1}   // câu học sinh đặt cho từ hay quên (giáo viên xem được)
       P.srs[k]=s});
     P.srsLog=P.srsLog||{};const L=P.srsLog[t]||{n:0,ok:0,fast:0,sec:0};L.n+=keys.length;L.ok+=okN;L.fast+=fast;L.sec+=sec;P.srsLog[t]=L;
     if(CFG.addTime)CFG.addTime(P,sec);
   })}catch(e){$('#srsBd').innerHTML='<p style="text-align:center">Chưa lưu được kết quả (kiểm tra mạng). <button class="srsNext" id="srsRt">Thử lại</button></p>';$('#srsRt').onclick=end;return}
-  const wrong=keys.filter(k=>!F[k].ok).map(k=>ITEMS.find(x=>x.key===k)).filter(Boolean);
+  const ALL=[...ITEMS,...RAND],rOk=keys.filter(k=>F[k].ok&&RAND.some(x=>x.key===k)).length,rN=keys.filter(k=>RAND.some(x=>x.key===k)).length;
+  const wrong=keys.filter(k=>!F[k].ok).map(k=>ALL.find(x=>x.key===k)).filter(Boolean);
+  try{await load()}catch(e){}
   $('#srsBd').innerHTML=`<div class="srsEnd"><div style="font-size:40px">${okN===keys.length?'🎉':'💪'}</div><div class="big">${okN}/${keys.length}</div>
     <h3>${okN===keys.length?'Nhớ hết rồi!':'Xong lượt ôn hôm nay'}</h3>
-    <p class="muted">Từ trả lời đúng sẽ được hẹn ôn lại sau vài ngày; từ sai sẽ gặp lại vào ngày mai.${fast>=3?' Em trả lời hơi vội ở vài câu, lần sau đọc kỹ rồi hãy chọn nhé.':''}</p>
+    <p class="muted">Từ trả lời đúng sẽ được hẹn ôn lại sau vài ngày; từ sai sẽ gặp lại vào ngày mai.${rN?` Kiểm tra ngẫu nhiên từ các bài đã học: đúng ${rOk}/${rN}.`:''}${fast>=3?' Em trả lời hơi vội ở vài câu, lần sau đọc kỹ rồi hãy chọn nhé.':''}</p>
     ${wrong.length?`<ul class="srsList">${wrong.map(w=>`<li><b>${esc(w.w)}</b> · ${esc(w.m.vi)}</li>`).join('')}</ul>`:''}
     <button class="srsNext" id="srsFin" style="margin:12px auto 0">Xong</button></div>`;
   $('#srsFin').onclick=close;S.saved=1;if(window.SFX)SFX.play('done');
 }
 function close(){if(!M)return;M.hidden=true;document.body.style.overflow='';try{if(cur)cur.pause()}catch(e){}const done=S&&S.saved;S=null;if(CFG.onDone)CFG.onDone(done)}
 
-window.SRS={setup:c=>{CFG=c},load,missing:()=>NEED.length,cardHTML,bind,open,stats,items:()=>ITEMS,dueList:()=>dueList(CFG.getP())};
+window.SRS={setup:c=>{CFG=c},load,missing:()=>NEED.length,rand:()=>RAND.length,cardHTML,bind,open,stats,items:()=>ITEMS,dueList:()=>dueList(CFG.getP())};
 })();
 </script>
 </body>
