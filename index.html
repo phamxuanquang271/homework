@@ -441,7 +441,7 @@ let SRSOK=false;
 async function srsInit(){
   if(!window.SRS)return;
   if(!SRSOK){SRS.setup({units:window.__SRSU||[{p:'u1',name:'Unit 1',audio:'../unit1-selfstudy/unit1-vocab-audio.js'},{p:'u2',name:'Unit 2',audio:'../unit2-selfstudy/unit2-vocab-audio.js'}],
-    uid:()=>USER.uid,getP:()=>P,
+    uid:()=>USER.uid,getP:()=>P,fill:true,
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
     addTime:(Q,sec)=>addTime(Q,'site',sec),onDone:()=>render()});SRSOK=true}
@@ -718,7 +718,47 @@ async function delOwn(id){const o=(P.own||[]).find(x=>x.id===id);if(!o||!confirm
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&PROFILE&&PROFILE.cls&&!$('#sheet').classList.contains('on'))load()});
 addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load()});
 </script>
-<script>/* Chặn dán / kéo thả chữ vào ô nhập câu trả lời (tránh chép từ nguồn bên ngoài).
+<script>window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5TmJndF9rc2cKeDZFSTl2aHA2YUhsMDNHN1p0QlIxR015WUYzYnlkR1dzeDByYmhyelFER2o3YkZyUGN1Y19rc2cKZzVGbVZ2dVg1U1NEYVpHaFc2OU9tenR5WUYzYnlkR1c3eWZjcGtzY05xQmNMSDJ2N0tUd19rc2c=";
+/* Nhiều khoá Groq dùng luân phiên (kit/groq.key: mỗi dòng một khoá, dòng bắt đầu bằng # bỏ qua).
+   window.__AIK = các khoá nối bằng xuống dòng, đảo ngược + base64 (build.py / build_unit.py nhúng vào).
+   window.AIF(url, init): như fetch, tự gắn khoá. Mỗi lượt gọi dùng khoá kế tiếp (mỗi máy bắt đầu ở một khoá ngẫu nhiên
+   để chia đều cho cả lớp). Khoá bị 429 (hết lượt) thì nghỉ theo retry-after; khoá bị 401/403 (sai / đã xoá) nghỉ 1 giờ;
+   rồi thử ngay khoá khác. Thời gian nghỉ lưu ở localStorage 'aik:cd' để các tab và các bài khác trên máy cùng biết. */
+(function(){
+  let KEYS=[];
+  try{KEYS=atob(window.__AIK||'').split('').reverse().join('').split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&s[0]!=='#')}catch(e){}
+  const id=k=>k.slice(-6);
+  const cdGet=()=>{try{return JSON.parse(localStorage.getItem('aik:cd'))||{}}catch(e){return {}}};
+  const cdSet=(k,ms)=>{try{const c=cdGet(),now=Date.now();Object.keys(c).forEach(x=>{if(c[x]<now)delete c[x]});c[id(k)]=now+ms;localStorage.setItem('aik:cd',JSON.stringify(c))}catch(e){}};
+  let next=KEYS.length?Math.floor(Math.random()*KEYS.length):0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function AIF(url,init){
+    if(!KEYS.length)throw new Error('no key');
+    let last=null;
+    for(let round=0;round<2;round++){
+      const cd=cdGet(),now=Date.now(),order=[];
+      for(let i=0;i<KEYS.length;i++)order.push(KEYS[(next+i)%KEYS.length]);
+      next=(next+1)%KEYS.length;
+      const free=order.filter(k=>!(cd[id(k)]>now));
+      for(const k of free){
+        const h=new Headers((init&&init.headers)||{});h.set('Authorization','Bearer '+k);
+        const res=await fetch(url,{...init,headers:h});
+        if(res.status===429){const ra=parseFloat(res.headers.get('retry-after'));cdSet(k,(isFinite(ra)&&ra>0?ra:20)*1000);last=res;continue}
+        if(res.status===401||res.status===403){cdSet(k,3600e3);last=res;continue}
+        return res;
+      }
+      // mọi khoá đang nghỉ: chờ khoá sớm rảnh nhất nếu không quá 20 giây, rồi thử thêm một vòng
+      const soon=Math.min(...KEYS.map(k=>(cdGet()[id(k)]||0)))-Date.now();
+      if(round||soon>20000||(init&&init.signal&&init.signal.aborted))break;
+      await wait(Math.max(300,soon));
+    }
+    if(last)return last;
+    throw new Error('all keys cooling down');
+  }
+  window.AIF=AIF;window.AIF.count=KEYS.length;
+})();
+
+/* Chặn dán / kéo thả chữ vào ô nhập câu trả lời (tránh chép từ nguồn bên ngoài).
    Nội dung bài vẫn bôi đen, sao chép, chuột phải bình thường. Ô tìm kiếm (type=search) vẫn dán được. */
 (function(){
   var st=document.createElement('style');
@@ -893,7 +933,7 @@ const day=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.get
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim();
-let CFG=null,ITEMS=[],AUD={},audP={};
+let CFG=null,ITEMS=[],AUD={},audP={},NEED=[],filling=false;
 
 /* ---------- tìm cụm từ trong câu ví dụ (giống kit/vocabgate.js) ---------- */
 const PREP=new Set(['in','on','at','to','of','for','from','with','up','out','off','into','by','as','a','an','the','over','about','down','away','back']);
@@ -916,14 +956,36 @@ function span(t,ex){
 
 /* ---------- gom từ từ sổ từ các Unit ---------- */
 async function load(){
-  const uid=CFG.uid(),map=new Map();
+  const uid=CFG.uid(),map=new Map(),M=(CFG.getP()||{}).srsM||{};NEED=[];
   for(const u of CFG.units){
     let items=[];
     try{const d=await CFG.read(u.p+'_progress',uid);if(d&&d[u.p+':wb'])items=(JSON.parse(d[u.p+':wb'])||{}).items||[]}catch(e){}
     try{const l=JSON.parse(localStorage.getItem(u.p+':wb')||'null');if(l&&l.items){const seen=new Set(items.map(x=>x.id));l.items.forEach(x=>{if(!seen.has(x.id))items.push(x)})}}catch(e){}  // máy này có thể mới hơn
-    items.forEach(x=>{if(!x||!x.w||!x.m||!x.m.vi)return;const key=u.p+':'+x.id;if(!map.has(key))map.set(key,{key,u:u.p,uname:u.name,w:x.w,m:x.m,src:x.src||'',bad:/^(Làm sai|Chưa thuộc)/.test(x.src||''),tag:/^Làm sai/.test(x.src||'')?'làm sai':/^Chưa thuộc/.test(x.src||'')?'chưa thuộc':''})});
+    items.forEach(x=>{if(!x||!x.w)return;const key=u.p+':'+x.id;
+      const m=x.m&&x.m.vi?x.m:M[key];   // nghĩa từ sổ từ, hoặc nghĩa Góc học đã tra bằng AI (hw_progress.srsM)
+      if(!m||!m.vi){if(!NEED.some(n=>n.key===key))NEED.push({key,w:x.w,ctx:x.ctx||''});return}
+      if(!map.has(key))map.set(key,{key,u:u.p,uname:u.name,w:x.w,m,src:x.src||'',bad:/^(Làm sai|Chưa thuộc)/.test(x.src||''),tag:/^Làm sai/.test(x.src||'')?'làm sai':/^Chưa thuộc/.test(x.src||'')?'chưa thuộc':''})});
   }
-  ITEMS=[...map.values()];return ITEMS;
+  ITEMS=[...map.values()];if(CFG.fill&&NEED.length)setTimeout(fillMeanings,0);return ITEMS;
+}
+/* ---------- từ chưa có nghĩa: tra bằng AI (Groq, nhiều khoá qua window.AIF), lưu vào hw_progress.srsM ---------- */
+async function lookup(n){
+  const sys=`You are a bilingual English–Vietnamese dictionary for Vietnamese learners (B1–C1). Explain the English word or phrase AS USED in the given sentence.
+Reply JSON only: {"lemma":"base form","pos":"n|v|adj|adv|phr|idiom|...","ipa":"British IPA with slashes","vi":"short natural Vietnamese meaning in this context","en":"easy English definition (A2–B1 words), only this sense","ex":"a NEW short example sentence (not the given one) that contains the word or phrase","exVi":"Vietnamese translation of the example"}`;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+  try{const res=await window.AIF('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai/gpt-oss-120b',temperature:.2,max_completion_tokens:700,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:`Word/phrase: ${n.w}\nSentence: ${n.ctx||'(no sentence)'}`}]})});
+    if(!res.ok)return null;const j=await res.json(),r=JSON.parse(j.choices[0].message.content),S=v=>typeof v==='string'?v.trim():'';
+    return S(r.vi)?{pos:S(r.pos),ipa:S(r.ipa),vi:S(r.vi),en:S(r.en),ex:S(r.ex),exVi:S(r.exVi),lemma:S(r.lemma),ai:1}:null}
+  catch(e){return null}finally{clearTimeout(tm)}
+}
+async function fillMeanings(){
+  if(filling||!window.AIF||!window.AIF.count||!NEED.length)return;filling=true;
+  const got={};
+  try{for(const n of NEED.slice(0,12)){const m=await lookup(n);if(!m)break;got[n.key]=m}   // lỗi (mất mạng / hết lượt): dừng, lần mở sau tra tiếp
+    if(Object.keys(got).length){await CFG.mutate(P=>{P.srsM=Object.assign(P.srsM||{},got)});await load();if(CFG.onDone)CFG.onDone(false)}}
+  catch(e){}
+  filling=false;
 }
 const st=(P,k)=>((P.srs||{})[k])||null;
 const isDue=(P,k)=>{const s=st(P,k);return !s||!s.due||s.due<=day()};
@@ -1083,7 +1145,7 @@ function typed(v,it){
 }
 function pick(ok,el,val){
   if(S.ans)return;S.ans=true;const c=S.q[S.i],it=c.it,ms=Date.now()-S.ts;
-  const good=!!ok;c.tries++;
+  const good=!!ok;c.tries++;if(window.SFX)SFX.play(good?'ok':'bad');   // tiếng đúng / sai (dùng chung kit/keyclick.js, tắt bằng nút 🔊)
   if(!(it.key in S.first))S.first[it.key]={ok:good,ms,k:c.k};   // lần trả lời đầu trong lượt quyết định hộp
   if(!good&&c.tries<3)S.q.splice(Math.min(S.q.length,S.i+4),0,{it,tries:c.tries,k:c.k==='type'?'type':undefined});  // sai: gặp lại sau vài câu
   const sp=span(it.w,it.m.ex);
@@ -1099,7 +1161,7 @@ function pick(ok,el,val){
     `<button class="srsNext" id="srsNx">${S.i+1<S.q.length?'Câu tiếp →':'Xem kết quả →'}</button>`;
   const sb=$('#srsA [data-say]');if(sb)sb.onclick=()=>say(it);
   $('#srsNx').onclick=()=>{S.i++;show()};
-  if(c.k!=='listen')say(it);
+  if(c.k!=='listen'){const me=c;setTimeout(()=>{if(S&&S.q[S.i]===me)say(it)},window.SFX&&SFX.on()?(good?600:400):0)}  // đọc từ sau tiếng đúng/sai cho khỏi chồng tiếng
 }
 async function end(){
   const sec=Math.round((Date.now()-S.t0)/1000),t=day(),F=S.first,keys=Object.keys(F);
@@ -1123,11 +1185,11 @@ async function end(){
     <p class="muted">Từ trả lời đúng sẽ được hẹn ôn lại sau vài ngày; từ sai sẽ gặp lại vào ngày mai.${fast>=3?' Em trả lời hơi vội ở vài câu, lần sau đọc kỹ rồi hãy chọn nhé.':''}</p>
     ${wrong.length?`<ul class="srsList">${wrong.map(w=>`<li><b>${esc(w.w)}</b> · ${esc(w.m.vi)}</li>`).join('')}</ul>`:''}
     <button class="srsNext" id="srsFin" style="margin:12px auto 0">Xong</button></div>`;
-  $('#srsFin').onclick=close;S.saved=1;
+  $('#srsFin').onclick=close;S.saved=1;if(window.SFX)SFX.play('done');
 }
 function close(){if(!M)return;M.hidden=true;document.body.style.overflow='';try{if(cur)cur.pause()}catch(e){}const done=S&&S.saved;S=null;if(CFG.onDone)CFG.onDone(done)}
 
-window.SRS={setup:c=>{CFG=c},load,cardHTML,bind,open,stats,items:()=>ITEMS,dueList:()=>dueList(CFG.getP())};
+window.SRS={setup:c=>{CFG=c},load,missing:()=>NEED.length,cardHTML,bind,open,stats,items:()=>ITEMS,dueList:()=>dueList(CFG.getP())};
 })();
 </script>
 </body>
