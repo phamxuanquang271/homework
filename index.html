@@ -516,7 +516,6 @@ function render(){
     <div class="hd"><div><h2>Bài tập về nhà</h2><div class="cls">${CLS.tav?AV.box(CLS.tav.av,CLS.tav.name,'tav')+esc(CLS.tav.name)+' · ':''}Lớp ${esc(CLS.name||PROFILE.cls)}</div></div>
       <div class="pills"><button data-f="todo" class="${FILTER==='todo'?'on':''}">Cần làm · ${todo.length}</button><button data-f="done" class="${FILTER==='done'?'on':''}">Đã xong · ${done.length}</button></div></div>
     ${list}
-    <div class="foot">Bài trên trang lớp tự tick khi em làm đủ 100% số câu; bài ở trang khác tự tick khi đủ thời gian. · Mã lớp ${esc(PROFILE.cls)}</div>
    </div></div>`;
   bind();
 }
