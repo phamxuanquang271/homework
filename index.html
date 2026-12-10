@@ -1819,13 +1819,15 @@ async function load(){
   if(asg.size)await loadLists();
   for(const u of CFG.units){
     let items=[],d=null;
+    // dữ liệu lưu trên máy chỉ dùng khi máy này đang ghi đúng tài khoản đang đăng nhập (tránh lẫn sổ từ của người dùng trước)
+    let mine=false;try{const me=JSON.parse(localStorage.getItem(u.p+':me')||'null');mine=!!(me&&uid&&me.uid===uid)}catch(e){}
     try{d=await CFG.read(u.p+'_progress',uid);if(d&&d[u.p+':wb'])items=(JSON.parse(d[u.p+':wb'])||{}).items||[]}catch(e){}
     // từ vựng đã học (thẻ Đã thuộc) của Unit được giao cho lớp: nguồn rút thẻ kiểm tra ngẫu nhiên
     if(asg.has(u.p)&&window.__VOCL&&window.__VOCL[u.p]){let k={};
       try{k={...((JSON.parse((d&&d[u.p+':voc'])||'null')||{}).k||{})}}catch(e){}
-      try{Object.assign(k,(JSON.parse(localStorage.getItem(u.p+':voc')||'null')||{}).k||{})}catch(e){}
+      if(mine)try{Object.assign(k,(JSON.parse(localStorage.getItem(u.p+':voc')||'null')||{}).k||{})}catch(e){}
       VOC[u.p]=window.__VOCL[u.p].filter(w=>k[w.id]&&w.vi)}
-    try{const l=JSON.parse(localStorage.getItem(u.p+':wb')||'null');if(l&&l.items){const seen=new Set(items.map(x=>x.id));l.items.forEach(x=>{if(!seen.has(x.id))items.push(x)})}}catch(e){}  // máy này có thể mới hơn
+    if(mine)try{const l=JSON.parse(localStorage.getItem(u.p+':wb')||'null');if(l&&l.items){const seen=new Set(items.map(x=>x.id));l.items.forEach(x=>{if(!seen.has(x.id))items.push(x)})}}catch(e){}  // máy này có thể mới hơn
     items.forEach(x=>{if(!x||!x.w)return;const key=u.p+':'+x.id;
       const m=x.m&&x.m.vi?x.m:M[key];   // nghĩa từ sổ từ, hoặc nghĩa Góc học đã tra bằng AI (hw_progress.srsM)
       if(!m||!m.vi){if(!NEED.some(n=>n.key===key))NEED.push({key,w:x.w,ctx:x.ctx||''});return}
