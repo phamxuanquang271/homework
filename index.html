@@ -1256,7 +1256,7 @@ async function load(){
 let SRSOK=false;
 async function srsInit(){
   if(!window.SRS)return;
-  if(!SRSOK){SRS.setup({units:window.__SRSU||[{p:'u1',name:'Unit 1',audio:'../unit1-selfstudy/unit1-vocab-audio.js'},{p:'u2',name:'Unit 2',audio:'../unit2-selfstudy/unit2-vocab-audio.js'},{p:'cb1',name:'Close-up B2 · Unit 1',audio:'../closeupb2-unit1/cb1-vocab-audio.js'}],
+  if(!SRSOK){SRS.setup({units:window.__SRSU||[{p:'u1',name:'Unit 1',audio:'../unit1-selfstudy/unit1-vocab-audio.js'},{p:'u2',name:'Unit 2',audio:'../unit2-selfstudy/unit2-vocab-audio.js'},{p:'cb1',name:'Close-up B2 · Unit 1',audio:'../closeupb2-unit1/cb1-vocab-audio.js'},{p:'ge1',name:'Gold Experience B1 · Unit 1',audio:'../goldexpb1-unit1/ge1-vocab-audio.js'}],
     uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
