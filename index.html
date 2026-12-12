@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261212170930';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261212172116';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -1270,7 +1270,7 @@ async function load(){
     // bộ từ / bộ câu dịch thầy/cô giao cho lớp (hw_board/b_<id>)
     const bids=[...new Set([...(c.vsets||[]),...(c.tsets||[])])];BANK={};
     (await Promise.all(bids.map(HW.bank))).forEach(b=>{if(b)BANK[b.id]=b});
-    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261212170930)
+    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261212172116)
     trInit();deckInit();
     await srsInit();
     const les=[...new Set((c.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson))];
@@ -1283,8 +1283,8 @@ async function load(){
 let SRSOK=false;
 async function srsInit(){
   if(!window.SRS)return;
-  if(!SRSOK){SRS.setup({units:window.__SRSU||[{p:'u1',name:'Unit 1',audio:'../unit1-selfstudy/unit1-vocab-audio.js?v=20261212170930'},{p:'u2',name:'Unit 2',audio:'../unit2-selfstudy/unit2-vocab-audio.js?v=20261212170930'},{p:'cb1',name:'Close-up B2 · Unit 1',audio:'../closeupb2-unit1/cb1-vocab-audio.js?v=20261212170930'},{p:'ge1',name:'Gold Experience B1 · Unit 1',audio:'../goldexpb1-unit1/ge1-vocab-audio.js?v=20261212170930'}],
-    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261212170930',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
+  if(!SRSOK){SRS.setup({units:window.__SRSU||[{p:'u1',name:'Unit 1',audio:'../unit1-selfstudy/unit1-vocab-audio.js?v=20261212172116'},{p:'u2',name:'Unit 2',audio:'../unit2-selfstudy/unit2-vocab-audio.js?v=20261212172116'},{p:'cb1',name:'Close-up B2 · Unit 1',audio:'../closeupb2-unit1/cb1-vocab-audio.js?v=20261212172116'},{p:'ge1',name:'Gold Experience B1 · Unit 1',audio:'../goldexpb1-unit1/ge1-vocab-audio.js?v=20261212172116'},{p:'c1t',name:'Upstream C1 · Progress Tests',audio:'../upstreamc1-tests/c1t-vocab-audio.js?v=20261212172116'}],
+    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261212172116',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
     addTime:(Q,sec)=>addTime(Q,'site',sec),onDone:()=>render(),
@@ -1301,7 +1301,7 @@ const unitLes=()=>[...new Set(((CLS&&CLS.assign)||[]).filter(a=>a.kind==='unit'&
 const lesTitle=p=>{const a=((CLS&&CLS.assign)||[]).find(x=>x.lesson===p);return a&&a.title?a.title.split('·')[0].trim():p};
 async function unitInit(){
   if(!unitLes().length)return;
-  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261212170930';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
+  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261212172116';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
   LISTS=window.__VOCL||{};
   await Promise.all(unitLes().map(async p=>{let k={};
     try{const s=await F.getDoc(D(p+'_progress',USER.uid));if(s.exists()){const d=JSON.parse(s.data().data);k={...((JSON.parse(d[p+':voc']||'null')||{}).k||{})}}}catch(e){}
@@ -1979,7 +1979,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
    Bộ từ thầy/cô giao (học bằng thẻ ở kit/homework/deck.js): CFG.extra() trả về [{key:'<bộ>:<từ>', u, uname, w, m, bank, known}]
    cho các từ đã học thẻ. Giống thẻ từ vựng trang Unit: từ từng bấm Chưa thuộc → vào lịch ôn; từ Đã thuộc → kiểm tra ngẫu nhiên.
    SRS.check(keys): kiểm tra ngay các từ vừa thuộc (như thẻ ngẫu nhiên: đúng thì ghi ngày, sai thì vào lịch ôn).
-   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261212170930',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
+   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261212172116',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
                     mutate:async fn=>P, getP:()=>P, uid:()=>uid, onDone:()=>{} })
          await SRS.load() · SRS.cardHTML() · SRS.bind(root) · SRS.open() · SRS.stats(P, items) (trang giáo viên)
    ====================================================================== */
