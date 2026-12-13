@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261213042541';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261213110744';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -206,7 +206,7 @@ button.go{cursor:pointer;font-family:inherit}
 <div class="toast" id="toast"></div>
 <script>
 window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};
-window.__SRSU=window.__SRSU||[{"p": "u1", "name": "Unit 1", "audio": "../unit1-selfstudy/unit1-vocab-audio.js?v=20261213042541"}, {"p": "u2", "name": "Unit 2", "audio": "../unit2-selfstudy/unit2-vocab-audio.js?v=20261213042541"}, {"p": "cb1", "name": "Close-up B2 · Unit 1", "audio": "../closeupb2-unit1/cb1-vocab-audio.js?v=20261213042541"}, {"p": "ge1", "name": "Gold Experience B1 · Unit 1", "audio": "../goldexpb1-unit1/ge1-vocab-audio.js?v=20261213042541"}, {"p": "c1t", "name": "Upstream C1 · Progress Tests", "audio": "../upstreamc1-tests/c1t-vocab-audio.js?v=20261213042541"}, {"p": "maps", "name": "When maps were made for the public", "rd": 1}];
+window.__SRSU=window.__SRSU||[{"p": "u1", "name": "Unit 1", "audio": "../unit1-selfstudy/unit1-vocab-audio.js?v=20261213110744"}, {"p": "u2", "name": "Unit 2", "audio": "../unit2-selfstudy/unit2-vocab-audio.js?v=20261213110744"}, {"p": "cb1", "name": "Close-up B2 · Unit 1", "audio": "../closeupb2-unit1/cb1-vocab-audio.js?v=20261213110744"}, {"p": "ge1", "name": "Gold Experience B1 · Unit 1", "audio": "../goldexpb1-unit1/ge1-vocab-audio.js?v=20261213110744"}, {"p": "c1t", "name": "Upstream C1 · Progress Tests", "audio": "../upstreamc1-tests/c1t-vocab-audio.js?v=20261213110744"}, {"p": "maps", "name": "When maps were made for the public", "rd": 1}];
 </script>
 <script>/* Ảnh đại diện dùng chung (trang học sinh + trang giáo viên).
    Giá trị lưu: 'e:<số hình>:<số màu>' (hình có sẵn) hoặc 'data:image/jpeg;base64,…' (ảnh tải lên, đã thu nhỏ 128px).
@@ -1248,7 +1248,7 @@ function lday(d,lid,sec,k=dayKey()){d.lday=d.lday||{};const T=d.lday[lid]=d.lday
 const addDayK=(k,n)=>{const d=parseDay(k);d.setDate(d.getDate()+n);return dayKey(d)};
 /* việc giao 'làm trong N ngày, mỗi ngày tối thiểu X phút' */
 function dailyOf(a){if(!(a.days>0&&a.daily>0&&a.start))return null;const t=dayKey(),need=a.daily*60;
-  const sec=k=>(a.kind==='ext'?(((P.tday||{})[a.id]||{})[k]|0)+(k===t&&P.timer&&P.timer.id===a.id?runSec():0):((((P.lday||{})[a.lesson]||{})[k])|0)+(k===t&&LIVE&&LIVE.les===a.lesson?LIVE.acc:0));
+  const sec=k=>(a.kind==='ext'?(((P.tday||{})[a.id]||{})[k]|0)+(k===t&&P.timer&&P.timer.id===a.id?runSec():0):((((P.lday||{})[a.lesson]||{})[k])|0)+(k===t&&LIVE&&LIVE.les===a.lesson?liveAcc():0));
   const days=[...Array(a.days)].map((_,i)=>{const k=addDayK(a.start,i),s=sec(k);return {k,s,ok:s>=need,past:k<t,today:k===t}});
   const i=days.findIndex(x=>x.today);return {days,need,i,met:days.filter(x=>x.ok).length,all:days.every(x=>x.ok),miss:days.filter(x=>x.past&&!x.ok).length,before:t<a.start,after:t>days[days.length-1].k,now:i>=0?days[i]:null}}
 function addTime(P,pf,sec,k=dayKey()){P.time=P.time||{};P.time[k]=P.time[k]||{};P.time[k][pf]=Math.max(0,(P.time[k][pf]|0)+Math.round(sec))}
@@ -1329,7 +1329,7 @@ async function load(){
     // bộ từ / bộ câu dịch thầy/cô giao cho lớp (hw_board/b_<id>)
     const bids=[...new Set([...(c.vsets||[]),...(c.tsets||[])])];BANK={};
     (await Promise.all(bids.map(HW.bank))).forEach(b=>{if(b)BANK[b.id]=b});
-    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261213042541)
+    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261213110744)
     trInit();deckInit();
     await srsInit();
     const les=[...new Set((c.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson))];
@@ -1343,7 +1343,7 @@ let SRSOK=false;
 async function srsInit(){
   if(!window.SRS)return;
   if(!SRSOK){SRS.setup({units:window.__SRSU||[],   // mọi trang bài có sổ từ, build_homework.py tự liệt kê từ kit/lessons.py
-    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261213042541',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
+    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261213110744',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
     addTime:(Q,sec)=>addTime(Q,'site',sec),onDone:()=>render(),
@@ -1361,7 +1361,7 @@ const unitLes=()=>[...new Set(((CLS&&CLS.assign)||[]).filter(a=>a.kind!=='ext'&&
 const lesTitle=p=>{const a=((CLS&&CLS.assign)||[]).find(x=>x.lesson===p);if(!a||!a.title)return p;const t=a.title.split('·').map(x=>x.trim());return a.kind==='reading'&&t[1]?t[1]:t[0]};
 async function unitInit(){
   if(!unitLes().length)return;
-  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261213042541';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
+  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261213110744';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
   LISTS=window.__VOCL||{};
   await Promise.all(unitLes().map(async p=>{let d={};
     if(vMode(p))try{const s=await F.getDoc(D(p+'_progress',USER.uid));if(s.exists())d=JSON.parse(s.data().data)||{}}catch(e){}
@@ -1609,14 +1609,15 @@ async function stopTimer(quiet){
 }
 /* Mở bài ở trang khác trong cửa sổ bật lên: tự đếm giờ, tự dừng khi đóng; bài có hạn giờ thì tự đóng */
 let WIN=null,WARN=0,ASK=0,NEXTCHK=900,ENDING=0,LIVE=null;
-/* Khung bài ngay trong trang: chỉ cộng 5 giây mỗi lần nếu tab đang mở và có thao tác trong 90 giây gần nhất.
+/* Khung bài ngay trong trang: mỗi 5 giây khi tab đang mở, kit/watch.js (__hwa) xếp vào làm bài · đọc/nghe · treo.
+   Chỉ làm bài + đọc/nghe được cộng giờ; cả ba ghi ở lmix[bài][ngày] cho giáo viên. Mở 3 phút không thao tác → hỏi còn học không.
    Trang bài trong khung không tự đếm (kit/hwtime.js bỏ qua khi nằm trong khung) nên không bị cộng trùng. */
-const liveSec=()=>LIVE?LIVE.tot:0;
-const ACT=['pointerdown','keydown','scroll','touchstart','mousemove','input','wheel'];
+const liveAcc=()=>{if(!LIVE)return 0;const k=LIVE.m.peek();return k.w+k.r};
+const liveSec=()=>{if(!LIVE)return 0;const k=LIVE.m.peek();return LIVE.show=Math.max(LIVE.show,LIVE.done+k.w+k.r+k.p)};
+function lmix(d,lid,o,k=dayKey()){if(!lid||!(o.w+o.r+o.i))return;d.lmix=d.lmix||{};const X=d.lmix[lid]=d.lmix[lid]||{},Z=X[k]=X[k]||{w:0,r:0,i:0};
+  Z.w+=o.w;Z.r+=o.r;Z.i+=o.i;const cut=dayKey(new Date(Date.now()-70*864e5));Object.keys(X).forEach(x=>{if(x<cut)delete X[x]})}
 function hookFrame(w){                                  // nghe thao tác trong trang bài (và khung con của nó)
-  if(!w||w.__hw)return;try{w.__hw=1;const f=()=>{if(LIVE)LIVE.act=Date.now()};
-    ACT.forEach(e=>w.addEventListener(e,f,{passive:true,capture:true}));
-    w.addEventListener('message',ev=>{if(ev.data&&ev.data.hwAct)f()});
+  if(!w||w.__hw)return;try{w.__hw=1;if(window.__hwa)__hwa.hook(w);
     w.addEventListener('load',()=>{try{[...w.document.querySelectorAll('iframe')].forEach(x=>{x.addEventListener('load',()=>hookFrame(x.contentWindow));hookFrame(x.contentWindow)})}catch(e){}});
   }catch(e){}
 }
@@ -1640,18 +1641,20 @@ async function openLive(url,title,les){
   if(LIVE)await closeLive(true);
   if(P.timer&&!(await stopTimer(true)))return;
   FRAME={kind:'site'};showFrame(url,title,'site');
-  LIVE={title,les,start:Date.now(),act:Date.now(),acc:0,tot:0};render();
+  if(window.__hwa)__hwa.mark('v');
+  LIVE={title,les,start:Date.now(),m:window.__hwa?__hwa.meter({ask:true}):null,done:0,show:0};render();
 }
-setInterval(()=>{if(!LIVE)return;
-  if(document.visibilityState==='visible'&&Date.now()-LIVE.act<90000){LIVE.acc+=5;LIVE.tot+=5;const c=$('#lvC');if(c)c.textContent=clock(LIVE.tot);$('#lv')?.classList.remove('idle')}
-  else $('#lv')?.classList.add('idle');
+setInterval(()=>{if(!LIVE||!LIVE.m)return;
+  if(document.visibilityState!=='visible'){$('#lv')?.classList.add('idle');return}
+  const k=LIVE.m.tick(5),c=$('#lvC');if(c)c.textContent=clock(liveSec());$('#lv')?.classList.toggle('idle',k==='i');
 },5000);
-async function flushLive(){if(!LIVE||LIVE.acc<5||LIVE.busy)return;const add=LIVE.acc,L=LIVE;L.acc=0;L.busy=1;
-  try{P=await HW.mutate(USER.uid,d=>{addTime(d,'site',add);if(L.les)lday(d,L.les,add)})}catch(e){L.acc+=add}finally{L.busy=0}}
+async function flushLive(){if(!LIVE||!LIVE.m||LIVE.busy)return;const L=LIVE,k=L.m.peek();if(k.w+k.r+k.i<5)return;
+  const o=L.m.take(),add=o.w+o.r;L.busy=1;
+  try{P=await HW.mutate(USER.uid,d=>{if(add){addTime(d,'site',add);if(L.les)lday(d,L.les,add)}lmix(d,L.les,o)});L.done+=add}catch(e){L.m.back(o)}finally{L.busy=0}}
 setInterval(flushLive,60000);
-addEventListener('pagehide',()=>{flushLive()});
+addEventListener('pagehide',()=>{if(LIVE&&LIVE.m)LIVE.m.settle();flushLive()});
 async function closeLive(silent){if(!LIVE)return;if(FRAME&&FRAME.kind==='site')hideFrame();
-  await flushLive();const t=LIVE.tot;LIVE=null;
+  if(LIVE.m)LIVE.m.settle();await flushLive();const t=LIVE.done;if(LIVE.m)LIVE.m.stop();LIVE=null;
   if(!silent){if(t>=60)toast(`Đã ghi ${hm(t)} học trên trang lớp`);load()}}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.9);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+1)}catch(e){}}
 let FLASH=null;const T0=document.title;
@@ -1923,6 +1926,86 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
      hw_progress/<uid>.data → wlog trong lần lưu giờ học (không tốn thêm lượt ghi). Chỉ ghi khi có tài khoản hw:me.
    Chỉ 3 loại (yêu cầu 11/12): fast (trả lời quá nhanh) · away (rời trang khi đang làm) · flash (bấm Đã thuộc quá nhanh).
    Ngoài ra chỉ ghi (không nhắc): paste (cố dán chữ, nocopy.js đã chặn) và các lần mở bài. */
+/* Phân loại từng khoảng 5 giây để đếm phút học (dùng chung cho kit/hwtime.js và trang Góc học):
+   w = làm bài (bấm, gõ, chọn, kéo thả trong 60 giây gần nhất) · m = đang nghe/xem (audio/video đang phát)
+   r = đọc (chỉ cuộn, hoặc chưa quá 3 phút từ thao tác cuối) · i = treo (trang mở, không thao tác thật).
+   Di chuột KHÔNG tính là thao tác. Phần "đọc" chưa có thao tác xác nhận được giữ chờ (pend): có thao tác
+   hoặc bấm "Em đang học" thì tính là học, còn bỏ máy thì chuyển thành treo. */
+(function () {
+  if (window.__hwa) return;
+  var now = function () { return Date.now(); }, T = { w: 0, r: now(), m: 0 }, METERS = [];
+  function mark(k) {
+    var t = now();
+    if (k === 'v') { T.r = Math.max(T.r, t); return; }                // quay lại tab: cho 3 phút, chưa phải thao tác
+    if (k === 'w') T.w = t; else if (k === 'm') T.m = t; else T.r = t;
+    METERS.forEach(function (m) { m.act(); });
+  }
+  var W = ['click', 'keydown', 'input', 'change', 'drop', 'dragend'], R = ['scroll', 'wheel', 'touchstart', 'touchmove'];
+  function hook(w) {
+    try {
+      W.forEach(function (e) { w.addEventListener(e, function () { mark('w'); }, { passive: true, capture: true }); });
+      R.forEach(function (e) { w.addEventListener(e, function () { mark('r'); }, { passive: true, capture: true }); });
+      w.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') mark('w'); }, { passive: true, capture: true });
+      w.addEventListener('message', function (e) { var d = e.data; if (d && d.hwAct) mark(d.k === 'w' || d.k === 'm' ? d.k : 'r'); });
+    } catch (e) {}
+  }
+  hook(window);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') mark('v'); else METERS.forEach(function (m) { m.settle(); });
+  });
+  function patch(w) {                                                  // bắt cả new Audio() không nằm trong trang
+    try { var P = w.HTMLMediaElement.prototype, o = P.play; if (P.__hwp) return; P.__hwp = 1;
+      P.play = function () { try { var L = w.__hwMed || (w.__hwMed = []); if (L.indexOf(this) < 0) L.push(this); if (L.length > 40) L.shift(); } catch (e) {} return o.apply(this, arguments); };
+    } catch (e) {}
+  }
+  patch(window);
+  function playingIn(w, dep) {
+    try {
+      if (w.speechSynthesis && w.speechSynthesis.speaking) return true;
+      var L = [].slice.call(w.document.querySelectorAll('audio,video')).concat(w.__hwMed || []);
+      for (var i = 0; i < L.length; i++) if (!L[i].paused && !L[i].ended && !L[i].muted && L[i].volume > 0) return true;
+      if (dep < 3) { var f = w.document.querySelectorAll('iframe');
+        for (var j = 0; j < f.length; j++) { var c = f[j].contentWindow; if (c) { patch(c); if (playingIn(c, dep + 1)) return true; } } }
+    } catch (e) {}
+    return false;
+  }
+  function kind() {
+    var t = now();
+    if (t - T.w < 60000) return 'w';
+    if (t - T.m < 12000 || playingIn(window, 0)) { T.r = Math.max(T.r, t); return 'm'; }
+    return t - Math.max(T.w, T.r) < 180000 ? 'r' : 'i';
+  }
+  /* meter({ask:true}) — bộ đếm: tick(giây) mỗi 5 giây khi trang đang hiện; take() lấy phần đã chốt {w,r,i}. */
+  function meter(o) {
+    o = o || {};
+    var c = { w: 0, r: 0, i: 0 }, pend = 0, asking = 0, askAt = 0, closeAsk = null;
+    var M = {
+      tick: function (s) {
+        var k = kind();
+        if (k === 'w') c.w += s; else if (k === 'm') c.r += s; else if (k === 'r') pend += s;
+        else {
+          c.i += s;
+          if (!asking) { asking = 1; askAt = now();
+            if (o.ask && window.__hww && window.__hww.ask) closeAsk = window.__hww.ask(function () { mark('w'); }); }
+        }
+        return k;
+      },
+      act: function () {
+        if (pend) { if (asking && now() - askAt > 120000) c.i += pend; else c.r += pend; pend = 0; }
+        if (asking) { asking = 0; if (closeAsk) closeAsk(); closeAsk = null; }
+      },
+      settle: function () { if (pend) { if (asking) c.i += pend; else c.r += pend; pend = 0; } },
+      take: function () { var x = { w: c.w, r: c.r, i: c.i }; c.w = c.r = c.i = 0; return x; },
+      back: function (x) { c.w += x.w; c.r += x.r; c.i += x.i; },
+      peek: function () { return { w: c.w, r: c.r, i: c.i, p: pend }; },
+      stop: function () { M.settle(); if (closeAsk) closeAsk(); closeAsk = null; asking = 0; var n = METERS.indexOf(M); if (n >= 0) METERS.splice(n, 1); }
+    };
+    METERS.push(M);
+    return M;
+  }
+  window.__hwa = { mark: mark, hook: hook, kind: kind, meter: meter, playing: function () { return playingIn(window, 0); } };
+})();
+
 (function () {
   try {
     if (window.__VIEW || /[?&]view=1/.test(location.search) || window.__hww) return;
@@ -1955,7 +2038,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
     }
     var lastAct = now();
     ['pointerdown', 'keydown', 'scroll', 'touchstart', 'input', 'wheel'].forEach(function (e) { addEventListener(e, function () { lastAct = now(); }, { passive: true, capture: true }); });
-    setInterval(function () { if (document.visibilityState === 'visible' && now() - lastAct < 90000) { ses.a += 5; ses.e = now(); } }, 5000);
+    setInterval(function () { if (document.visibilityState !== 'visible') return; if (window.__hwa.kind() !== 'i') { ses.a += 5; ses.e = now(); } }, 5000);
     setInterval(saveSes, 20000);
     addEventListener('pagehide', saveSes);
 
@@ -1969,6 +2052,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
       '#hwwD{position:fixed;inset:0;z-index:2147483646;background:rgba(20,40,36,.45);display:flex;align-items:center;justify-content:center;padding:20px;font:14px/1.5 "Be Vietnam Pro",system-ui,sans-serif}' +
       '#hwwD .bx{background:#fff;color:#22201b;border-radius:18px;padding:20px 20px 16px;max-width:360px;text-align:center;box-shadow:0 20px 50px -10px rgba(0,0,0,.4);justify-content:center}' +
       '#hwwD .i{font-size:40px}#hwwD h4{font-size:19px;margin:4px 0 6px}#hwwD p{margin:0 0 14px;color:#4a463e}';
+    css += css.slice(css.indexOf('#hwwD{')).replace(/#hwwD/g, '#hwwA');
     var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
     var MSG = {
       fast: ['🐢', 'Chậm lại một chút nhé', 'Em vừa trả lời 3 câu, mỗi câu chưa tới 3 giây. Đọc kỹ câu hỏi rồi hãy chọn, đúng quan trọng hơn nhanh.',
@@ -2063,7 +2147,20 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
       if (fcRun >= 5) { log('flash', { n: fcRun }); fcRun = 0; nudge('flash'); }
     }, true);
 
-    window.__hww = { nudge: nudge, log: log };
+    /* ---------- treo máy: hỏi "Em còn đang học không?" (kit/hwtime.js và Góc học gọi khi trang mở 3 phút không thao tác) ---------- */
+    function ask(onYes) {
+      var old = document.getElementById('hwwA'); if (old) old.remove();
+      var el = document.createElement('div'); el.id = 'hwwA'; el.setAttribute('role', 'alertdialog');
+      el.innerHTML = '<div class="bx"><div class="i">💤</div><h4>Em còn đang học không?</h4><p>Đã 3 phút chưa thấy em thao tác trên bài. ' +
+        'Khi em không học, đồng hồ tạm dừng. Em vẫn đang đọc thì bấm nút dưới đây để tính giờ tiếp nhé.</p><div class="hwwB"><button data-y>Em đang học</button></div></div>';
+      (document.body || document.documentElement).appendChild(el);
+      var done = function () { if (el.parentNode) el.remove(); };
+      el.querySelector('[data-y]').onclick = function () { done(); if (onYes) onYes(); };
+      log('idle');
+      return done;
+    }
+
+    window.__hww = { nudge: nudge, log: log, ask: ask };
   } catch (e) { /* không làm hỏng trang bài nếu lỗi */ }
 })();
 
@@ -2081,7 +2178,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
    Bộ từ thầy/cô giao (học bằng thẻ ở kit/homework/deck.js): CFG.extra() trả về [{key:'<bộ>:<từ>', u, uname, w, m, bank, known}]
    cho các từ đã học thẻ. Giống thẻ từ vựng trang Unit: từ từng bấm Chưa thuộc → vào lịch ôn; từ Đã thuộc → kiểm tra ngẫu nhiên.
    SRS.check(keys): kiểm tra ngay các từ vừa thuộc (như thẻ ngẫu nhiên: đúng thì ghi ngày, sai thì vào lịch ôn).
-   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261213042541',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
+   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261213110744',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
                     mutate:async fn=>P, getP:()=>P, uid:()=>uid, onDone:()=>{} })
          await SRS.load() · SRS.cardHTML() · SRS.bind(root) · SRS.open() · SRS.stats(P, items) (trang giáo viên)
    ====================================================================== */
