@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217015516';window.__BUILD=V;
+<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217024646';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -6647,13 +6647,13 @@ function setData(d){
     // giọt nước rơi trước, rồi cây mới lớn lên
     const n=performance.now();garden.sync(model(old),Date.now());
     grew.slice(0,40).forEach((id,i)=>{const b=base(id);if(b)fx.push({k:'w',p:b,t:n+500+i*90,d:900},{k:'s',p:b,t:n+1500+i*90,d:900})});
-    setTimeout(()=>{GW=false;sync0();sown.slice(0,40).forEach((id,i)=>{const b=base(id);if(b)fx.push({k:'s',p:b,t:performance.now()+i*80,d:900})});tone(523,659,784,1047);
+    setTimeout(()=>{GW=false;sync0();sown.slice(0,40).forEach((id,i)=>{const b=base(id);if(b)fx.push({k:'s',p:b,t:performance.now()+i*80,d:900})});SND.fx('lon',[523,659,784,1047]);
       const big=grew.filter(id=>PL[id].b>(old[id]||{b:0}).b).length;
       toast([big?`${big} cây vừa lớn thêm`:grew.length?`${grew.length} cây đã tươi lại`:'',sown.length?`${sown.length} cây mới`:'',plus+GP>0?`+${plus+GP} xu`:''].filter(Boolean).join(' · ')+'.')},state.calm?0:1300+Math.min(40,grew.length)*60);
   }else if(GW)GP+=plus;else{sync();if(plus>0)toast(`+${plus} xu từ việc học.`)}
   if(AFTER){const f=AFTER;AFTER=null;f()}
   if(had&&D.bag.length>g0&&!SOW&&!PUT&&!LAND&&!SHEET)setTimeout(()=>{if(!SHEET&&!SOW&&!PUT&&!LAND)sowAsk()},grew.length?4200:500);
-  const lv=LUAT.level(LUAT.xp(V())),l0=V().lv|0;if(lv!==l0){act({a:'lv'});if(l0&&lv>l0)setTimeout(()=>{if(!PUT&&!LAND&&!SHEET){tone(523,659,784,1047,1319);purse()}},grew.length?4200:400)}
+  const lv=LUAT.level(LUAT.xp(V())),l0=V().lv|0;if(lv!==l0){act({a:'lv'});if(l0&&lv>l0)setTimeout(()=>{if(!PUT&&!LAND&&!SHEET){SND.fx('capdo',[523,659,784,1047,1319]);purse()}},grew.length?4200:400)}
 }
 let sync0=null,GW=false,GP=0;   // GW: đang đợi cây lớn lên · GP: xu về trong lúc đợi
 /* ---------- dữ liệu → mô hình cho bộ vẽ ---------- */
@@ -7046,7 +7046,9 @@ function harvest(L){const n=performance.now();L.slice(0,50).forEach((w,i)=>{cons
 const goods=(C,sell)=>`<div class="shop">${Object.keys(C).sort().map(k=>{const[a,g]=k.split('|'),p=LUAT.price(a,+g),h=LUAT.hot(LUAT.day()).includes(a);return `<div class="it own"><div class="pic" data-art="s:${a}"></div><b>${PN(a)} ${LUAT.GRADE[g]} × ${C[k]}</b>${h?'<span class="hotp">Hôm nay được giá</span>':''}${sell?`<button class="buy" data-ban="${k}">Bán ${xu(C[k]*p)}</button>`:`<span class="lk">${xu(p)}</span>`}</div>`}).join('')}</div>`;
 const arts=()=>qa('#panel [data-art]').forEach(e=>{const[t,k]=e.dataset.art.split(':');art0(e,t==='i'?itemSpec(k):{...seedSpec(k),key:'giong:'+k,plant:true})});
 
-// ===================== ÂM THANH KHU VƯỜN (dựng hết bằng Web Audio, không dùng tệp) =====================
+const TIENG={"ao": 179442, "axo": 11911, "bear": 13397, "bunny": 9704, "capdo": 13906, "capy": 12933, "cat": 9775, "chet": 20899, "chim1": 17425, "chim2": 7954, "chim3": 15840, "co": 13799, "dat": 9870, "dino": 13776, "dog": 7368, "dragon": 13783, "duck": 9399, "fox": 7506, "frog": 8676, "gieo": 13432, "hai": 18597, "hamster": 8913, "hedge": 8836, "koala": 8927, "lon": 13605, "nhacsang": 744791, "nhactoi": 729145, "nhan": 7976, "nuoc": 19699, "ong": 128983, "owl": 8282, "panda": 9364, "peng": 7898, "sai": 8060, "sang": 337902, "sau": 7682, "tiger": 10995, "toi": 376981, "turtle": 10285, "unicorn": 11457, "xu": 12701};
+// ===================== ÂM THANH KHU VƯỜN (tệp trong tieng/, lam-tieng.py dựng; tên nào chưa có tệp thì dựng bằng Web Audio) =====================
+// TIENG = các tên có tệp, build_goc.py điền. Tệp chỉ tải khi vào vườn; tiếng thú chỉ tải loài đang có.
 // SND.fx(tên) tiếng việc làm · SND.pet(loài) tiếng thú · SND.notes([tần số]) chuông nhỏ · SND.tick() mỗi khung hình: gió, chim / dế, ao, ong, nhạc.
 // Bật tắt: gochoc:vuontieng = {t: tiếng vườn, n: nhạc nhẹ}. Tắt hết khi đóng vườn hoặc chuyển tab.
 const SND=(()=>{
@@ -7056,12 +7058,13 @@ const SND=(()=>{
  function noise(){if(noiseB)return noiseB;const n=A.sampleRate*3,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;for(let i=0;i<2000;i++)d[n-2000+i]=d[n-2000+i]*(1-i/2000)+d[i]*(i/2000);return noiseB=b}
  const G=(v,to)=>{const g=A.createGain();g.gain.value=v;g.connect(to);return g},P=(x,to)=>{if(!A.createStereoPanner)return to;const p=A.createStereoPanner();p.pan.value=x;p.connect(to);return p};
  function loopNoise(type,f,q,to){const s=A.createBufferSource(),b=A.createBiquadFilter();s.buffer=noise();s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(to);s.start(0,Math.random()*2);return b}
- function init(){if(A)return A;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C();M=G(O.t||O.n?1.5:0,A.destination);AMB=G(0,M);
+ const FXN=['nuoc','gieo','sau','co','hai','xu','dat','sai','chet','nhan','capdo','lon','chim1','chim2','chim3'];
+ function init(){if(A)return A;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C();const LM=A.createDynamicsCompressor();LM.threshold.value=-5;LM.knee.value=3;LM.ratio.value=14;LM.attack.value=.002;LM.release.value=.15;LM.connect(A.destination);M=G(O.t||O.n?1.5:0,LM);AMB=G(0,M);
   // tiếng vang nhẹ ngoài trời
   const n=A.sampleRate*1.4|0,ir=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}REV=A.createConvolver();REV.buffer=ir;REV.connect(G(.22,M));
   wind=G(.05,AMB);loopNoise('lowpass',420,.3,wind);const w2=G(.012,AMB);loopNoise('bandpass',1900,.5,w2);wind.w2=w2;
   pond=G(0,AMB);loopNoise('bandpass',760,.9,G(.5,pond));loopNoise('bandpass',2300,1.4,G(.16,pond));
-  bee=G(0,AMB);const lf=A.createOscillator(),lg=G(9,bee);lg.disconnect();lf.frequency.value=5.3;lf.connect(lg);for(const f of [196,233,247]){const o=A.createOscillator(),b=A.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lg.connect(o.frequency);b.type='bandpass';b.frequency.value=620;b.Q.value=1.1;o.connect(b);b.connect(G(.3,bee));o.start()}lf.start();return A}
+  bee=G(0,AMB);const lf=A.createOscillator(),lg=G(9,bee);lg.disconnect();lf.frequency.value=5.3;lf.connect(lg);for(const f of [196,233,247]){const o=A.createOscillator(),b=A.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lg.connect(o.frequency);b.type='bandpass';b.frequency.value=620;b.Q.value=1.1;o.connect(b);b.connect(G(.3,bee));o.start()}lf.start();FXN.forEach(load);return A}
  const ready=()=>{if(!init())return false;if(A.state==='suspended')A.resume();return A.state==='running'};
  /* một nốt: tần số chạy theo fs, âm lượng lên nhanh rồi tắt dần */
  function osc(fs,t,len,vol,{type='sine',to,at=.008,fil,q=1,vib}={}){const o=A.createOscillator(),g=A.createGain();o.type=type;fs=[].concat(fs);o.frequency.setValueAtTime(fs[0],t);fs.slice(1).forEach((f,i)=>o.frequency.exponentialRampToValueAtTime(f,t+len*(i+1)/(fs.length-1)));
@@ -7070,6 +7073,14 @@ const SND=(()=>{
  function hiss(t,len,vol,f,{q=.8,f2,type='bandpass',to}={}){const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise();b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.02,len*.3));g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b);b.connect(g);g.connect(to||M);s.start(t,Math.random()*2,len+.05)}
  const mar=(f,t,v=.14,len=.5)=>{osc(f,t,len,v);osc(f*4,t,.07,v*.3);osc(f,t,len*.8,v*.3,{to:REV})};
  const drop=(t,v=.1)=>{const f=R(700,1300);osc([f,f*1.9],t,.09,v);osc([f*.8,f*1.5],t+.03,.08,v*.5,{to:REV})};
+ /* tiếng từ tệp */
+ const BUF={},BED={};
+ function load(n){if(!(n in TIENG)||BUF[n]||!A)return;BUF[n]=1;fetch(typeof TIENGD!=='undefined'&&TIENGD[n]||`tieng/${n}.m4a?v=${TIENG[n]}`).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{BUF[n]=b}).catch(()=>{BUF[n]=2})}
+ const has=n=>BUF[n]&&BUF[n].duration;
+ function play(n,t,{v=1,vary=.05,pan=0,echo=.12,to}={}){const s=A.createBufferSource(),g=G(v*.72,P(pan,to||M));s.buffer=BUF[n];s.playbackRate.value=1+R(-vary,vary);s.connect(g);if(echo)g.connect(G(echo,REV));s.start(t)}
+ /* tiếng nền lặp: mỗi lượt chồng lên lượt trước 1,2 giây nên không nghe chỗ nối */
+ function bed(n,to){if(!has(n))return false;const b=BED[n]=BED[n]||{g:G(0,to),next:0},t=A.currentTime;if(t>b.next-.8){const L=BUF[n].duration,x=Math.min(1.2,L/5),at=Math.max(t+.03,b.next),s=A.createBufferSource(),g=G(0,b.g);s.buffer=BUF[n];s.connect(g);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+x);g.gain.setValueAtTime(1,at+L-x);g.gain.linearRampToValueAtTime(0,at+L);s.start(at);b.next=at+L-x}return b.g}
+ const VOL={nhan:.4,gieo:.9,nuoc:.8,sai:.7,xu:.8,chim1:.5,chim2:.4,chim3:.5};
  const FX={
   nuoc:t=>{hiss(t,1,.05,2600,{f2:1500});for(let i=0;i<9;i++)drop(t+.08+i*.09+R(0,.05),R(.07,.14))},
   gieo:t=>{hiss(t,.11,.22,420,{q:.6,type:'lowpass'});osc([170,90],t,.12,.2);osc([520,880],t+.1,.1,.08)},
@@ -7094,12 +7105,16 @@ const SND=(()=>{
  const set=(g,v,s=.6)=>g.gain.setTargetAtTime(v,A.currentTime,s);
  function tick(){if(!A||A.state!=='running'||!O.t&&!O.n)return;const t=A.currentTime;if(t-(tick.l||0)<.15)return;tick.l=t;const z=clamp(view.ppm/40,.35,1.3),near=(x,y,r)=>{const g=view.ground(VW/2,VH*.5),d=Math.hypot(g.x-x,g.z-y);return Math.max(0,1-d/(r+12/z))};
   set(AMB,(O.t?1.8:0)*(SHEET?.4:1)*duck);const gust=.6+.4*Math.sin(t*.23)+.25*Math.sin(t*.61+1);set(wind,.05*gust);set(wind.w2,.011*gust*gust);const L=V2().land||{};let po=near(LOT,LOT,17),be=0;for(const c in L){const[a,b]=c.split(',').map(Number);if(L[c]==='pond')po=Math.max(po,near(a*LOT,b*LOT,17));if(L[c]==='hives')be=Math.max(be,near(a*LOT,b*LOT,13))}
-  set(pond,.1*po*z);set(bee,night()?0:.05*be*z);if(po>.3&&Math.random()<.05*po)osc([R(500,900),R(1100,1700)],t,.08,.03*po,{to:AMB});
-  if(O.t&&t>nextBird){night()?cricket(t+.05):bird(t+.05);nextBird=t+(night()?R(1.1,3):R(2.2,7.5))}if(O.n&&t>nextMus)nextMus=t+music(t+.03)}
+  const nt=night(),nen=nt?'toi':'sang';load(nen);if(po>0)load('ao');if(be>0&&!nt)load('ong');for(const p of (typeof D!=='undefined'&&D.pets)||[])load(p.k);
+  for(const n of ['sang','toi']){const b=n===nen||BED[n]?bed(n,AMB):0;if(b)set(b,n===nen?.15*(.85+.15*gust):0,1.5)}if(has(nen)){set(wind,0);set(wind.w2,0)}
+  const ba=BED.ao||po>0?bed('ao',AMB):0,bo=BED.ong||be>0?bed('ong',AMB):0;if(ba)set(ba,.2*po*z);if(bo)set(bo,nt?0:.13*be*z);
+  const nh=nt&&'nhactoi' in TIENG?'nhactoi':'nhacsang';if(O.n)load(nh);for(const n of ['nhacsang','nhactoi'])if(BED[n]||O.n&&n===nh){const b=bed(n,M);if(b)set(b,O.n&&n===nh?.3*(SHEET?.6:1)*duck:0,1)}
+  set(pond,ba?0:.1*po*z);set(bee,bo||nt?0:.05*be*z);if(!ba&&po>.3&&Math.random()<.05*po)osc([R(500,900),R(1100,1700)],t,.08,.03*po,{to:AMB});
+  const ch=['chim1','chim2','chim3'].filter(has);if(O.t&&t>nextBird){if(nt)has('toi')||cricket(t+.05);else if(ch.length){const n=ch[Math.random()*ch.length|0];play(n,t+.05,{v:(VOL[n]||.5)*R(.25,.8),vary:.1,pan:R(-.85,.85),echo:.3,to:AMB})}else bird(t+.05);nextBird=t+(night()?R(1.1,3):R(2.2,7.5))}if(O.n&&!has(nh)&&t>nextMus)nextMus=t+music(t+.03)}
  const V2=()=>(typeof D!=='undefined'&&D.vg)||{};
  const run=f=>{if(!O.t)return;if(!init())return;if(A.state==='suspended')A.resume().then(()=>f(A.currentTime+.01)).catch(()=>{});else f(A.currentTime+.01)};
- return{fx:n=>FX[n]&&run(FX[n]),pet:k=>run(V[k]||V.cat),notes:L=>run(t=>L.forEach((f,i)=>mar(f,t+i*.09,.12,.42))),tick,wake:()=>{if(O.t||O.n)ready()},stop:()=>{if(A&&A.state==='running')A.suspend()},duck:v=>{duck=v},opt:O,
-  toggle(k){O[k]=O[k]?0:1;try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}init();if(A){ready();M.gain.setTargetAtTime(O.t||O.n?1.5:0,A.currentTime,.05)}return O[k]},_:()=>({A,M,FX,V,bird,cricket,music,init})}})();
+ return{fx:(n,alt)=>run(t=>has(n)?play(n,t,{v:VOL[n]||1,vary:n==='capdo'||n==='lon'||n==='chet'||n==='sai'?0:.06}):alt?alt.forEach((f,i)=>mar(f,t+i*.09,.12,.42)):FX[n]&&FX[n](t)),pet:k=>run(t=>has(k)?play(k,t,{vary:.07}):(load(k),(V[k]||V.cat)(t))),notes:L=>run(t=>L.forEach((f,i)=>mar(f,t+i*.09,.12,.42))),tick,wake:()=>{if(O.t||O.n)ready()},stop:()=>{if(A&&A.state==='running')A.suspend()},duck:v=>{duck=v},opt:O,
+  toggle(k){O[k]=O[k]?0:1;try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}init();if(A){ready();M.gain.setTargetAtTime(O.t||O.n?1.5:0,A.currentTime,.05)}return O[k]},_:()=>({BUF,BED,load,play,has,night,A,M,FX,V,bird,cricket,music,init})}})();
 function tone(...n){SND.notes(n)}
 addEventListener('pointerdown',()=>SND.wake());addEventListener('keydown',()=>SND.wake());document.addEventListener('visibilitychange',()=>document.hidden?SND.stop():PAUSE||SND.wake());
 function sndUI(){const b=q('#loa'),on=SND.opt.t||SND.opt.n;b.setAttribute('aria-label',on?'Tắt tiếng':'Bật tiếng');b.setAttribute('aria-pressed',!!on);b.classList.toggle('off',!on)}
