@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217024646';window.__BUILD=V;
+<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217025120';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -7053,13 +7053,14 @@ const TIENG={"ao": 179442, "axo": 11911, "bear": 13397, "bunny": 9704, "capdo": 
 // Bật tắt: gochoc:vuontieng = {t: tiếng vườn, n: nhạc nhẹ}. Tắt hết khi đóng vườn hoặc chuyển tab.
 const SND=(()=>{
  let A=null,M,AMB,REV,wind,pond,bee,nextBird=0,nextMus=0,mi=0,duck=1,noiseB=null;
+ const TO=.75;   // âm lượng chung của cả vườn (trước là 1.5, user thấy hơi to)
  const K='gochoc:vuontieng',O=(()=>{try{return{t:1,n:0,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){return{t:1,n:0}}})();
  const R=(a,b)=>a+Math.random()*(b-a),night=()=>{const h=new Date().getHours();return h>=18||h<6};
  function noise(){if(noiseB)return noiseB;const n=A.sampleRate*3,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;for(let i=0;i<2000;i++)d[n-2000+i]=d[n-2000+i]*(1-i/2000)+d[i]*(i/2000);return noiseB=b}
  const G=(v,to)=>{const g=A.createGain();g.gain.value=v;g.connect(to);return g},P=(x,to)=>{if(!A.createStereoPanner)return to;const p=A.createStereoPanner();p.pan.value=x;p.connect(to);return p};
  function loopNoise(type,f,q,to){const s=A.createBufferSource(),b=A.createBiquadFilter();s.buffer=noise();s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(to);s.start(0,Math.random()*2);return b}
  const FXN=['nuoc','gieo','sau','co','hai','xu','dat','sai','chet','nhan','capdo','lon','chim1','chim2','chim3'];
- function init(){if(A)return A;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C();const LM=A.createDynamicsCompressor();LM.threshold.value=-5;LM.knee.value=3;LM.ratio.value=14;LM.attack.value=.002;LM.release.value=.15;LM.connect(A.destination);M=G(O.t||O.n?1.5:0,LM);AMB=G(0,M);
+ function init(){if(A)return A;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C();const LM=A.createDynamicsCompressor();LM.threshold.value=-5;LM.knee.value=3;LM.ratio.value=14;LM.attack.value=.002;LM.release.value=.15;LM.connect(A.destination);M=G(O.t||O.n?TO:0,LM);AMB=G(0,M);
   // tiếng vang nhẹ ngoài trời
   const n=A.sampleRate*1.4|0,ir=A.createBuffer(2,n,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}REV=A.createConvolver();REV.buffer=ir;REV.connect(G(.22,M));
   wind=G(.05,AMB);loopNoise('lowpass',420,.3,wind);const w2=G(.012,AMB);loopNoise('bandpass',1900,.5,w2);wind.w2=w2;
@@ -7114,7 +7115,7 @@ const SND=(()=>{
  const V2=()=>(typeof D!=='undefined'&&D.vg)||{};
  const run=f=>{if(!O.t)return;if(!init())return;if(A.state==='suspended')A.resume().then(()=>f(A.currentTime+.01)).catch(()=>{});else f(A.currentTime+.01)};
  return{fx:(n,alt)=>run(t=>has(n)?play(n,t,{v:VOL[n]||1,vary:n==='capdo'||n==='lon'||n==='chet'||n==='sai'?0:.06}):alt?alt.forEach((f,i)=>mar(f,t+i*.09,.12,.42)):FX[n]&&FX[n](t)),pet:k=>run(t=>has(k)?play(k,t,{vary:.07}):(load(k),(V[k]||V.cat)(t))),notes:L=>run(t=>L.forEach((f,i)=>mar(f,t+i*.09,.12,.42))),tick,wake:()=>{if(O.t||O.n)ready()},stop:()=>{if(A&&A.state==='running')A.suspend()},duck:v=>{duck=v},opt:O,
-  toggle(k){O[k]=O[k]?0:1;try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}init();if(A){ready();M.gain.setTargetAtTime(O.t||O.n?1.5:0,A.currentTime,.05)}return O[k]},_:()=>({BUF,BED,load,play,has,night,A,M,FX,V,bird,cricket,music,init})}})();
+  toggle(k){O[k]=O[k]?0:1;try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}init();if(A){ready();M.gain.setTargetAtTime(O.t||O.n?TO:0,A.currentTime,.05)}return O[k]},_:()=>({BUF,BED,load,play,has,night,A,M,FX,V,bird,cricket,music,init})}})();
 function tone(...n){SND.notes(n)}
 addEventListener('pointerdown',()=>SND.wake());addEventListener('keydown',()=>SND.wake());document.addEventListener('visibilitychange',()=>document.hidden?SND.stop():PAUSE||SND.wake());
 function sndUI(){const b=q('#loa'),on=SND.opt.t||SND.opt.n;b.setAttribute('aria-label',on?'Tắt tiếng':'Bật tiếng');b.setAttribute('aria-pressed',!!on);b.classList.toggle('off',!on)}
