@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261217025120';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261217110400';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -512,7 +512,7 @@ window.VUON={setup:c=>{CFG=c},cardHTML,bind,refresh,open,data,petPic,petBig};
 </script>
 <script>
 window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};
-window.__SRSU=window.__SRSU||[{"p": "u1", "name": "Unit 1", "audio": "../unit1-selfstudy/unit1-vocab-audio.js?v=20261217025120"}, {"p": "u2", "name": "Unit 2", "audio": "../unit2-selfstudy/unit2-vocab-audio.js?v=20261217025120"}, {"p": "u2w", "name": "Unit 2 · Workbook", "audio": "../unit2-workbook/u2w-vocab-audio.js?v=20261217025120"}, {"p": "cb1", "name": "Close-up B2 · Unit 1", "audio": "../closeupb2-unit1/cb1-vocab-audio.js?v=20261217025120"}, {"p": "cb1w", "name": "Close-up B2 · Unit 1 · Workbook", "audio": "../closeupb2-unit1-workbook/cb1w-vocab-audio.js?v=20261217025120"}, {"p": "cb2", "name": "Close-up B2 · Unit 2", "audio": "../closeupb2-unit2/cb2-vocab-audio.js?v=20261217025120"}, {"p": "ge1", "name": "Gold Experience B1 · Unit 1", "audio": "../goldexpb1-unit1/ge1-vocab-audio.js?v=20261217025120"}, {"p": "c1t", "name": "Upstream C1 · Progress Tests", "audio": "../upstreamc1-tests/c1t-vocab-audio.js?v=20261217025120"}, {"p": "c1t2", "name": "Upstream C1 · Progress Test 2", "audio": "../upstreamc1-test2/c1t2-vocab-audio.js?v=20261217025120"}, {"p": "hk7", "name": "Tiếng Anh 7", "audio": "../tienganh7-hk1/hk7-vocab-audio.js?v=20261217025120"}, {"p": "maps", "name": "When maps were made for the public", "rd": 1}];
+window.__SRSU=window.__SRSU||[{"p": "u1", "name": "Unit 1", "audio": "../unit1-selfstudy/unit1-vocab-audio.js?v=20261217110400"}, {"p": "u2", "name": "Unit 2", "audio": "../unit2-selfstudy/unit2-vocab-audio.js?v=20261217110400"}, {"p": "u2w", "name": "Unit 2 · Workbook", "audio": "../unit2-workbook/u2w-vocab-audio.js?v=20261217110400"}, {"p": "cb1", "name": "Close-up B2 · Unit 1", "audio": "../closeupb2-unit1/cb1-vocab-audio.js?v=20261217110400"}, {"p": "cb1w", "name": "Close-up B2 · Unit 1 · Workbook", "audio": "../closeupb2-unit1-workbook/cb1w-vocab-audio.js?v=20261217110400"}, {"p": "cb2", "name": "Close-up B2 · Unit 2", "audio": "../closeupb2-unit2/cb2-vocab-audio.js?v=20261217110400"}, {"p": "ge1", "name": "Gold Experience B1 · Unit 1", "audio": "../goldexpb1-unit1/ge1-vocab-audio.js?v=20261217110400"}, {"p": "c1t", "name": "Upstream C1 · Progress Tests", "audio": "../upstreamc1-tests/c1t-vocab-audio.js?v=20261217110400"}, {"p": "c1t2", "name": "Upstream C1 · Progress Test 2", "audio": "../upstreamc1-test2/c1t2-vocab-audio.js?v=20261217110400"}, {"p": "hk7", "name": "Tiếng Anh 7", "audio": "../tienganh7-hk1/hk7-vocab-audio.js?v=20261217110400"}, {"p": "maps", "name": "When maps were made for the public", "rd": 1}];
 </script>
 <script>/* Ảnh đại diện dùng chung (trang học sinh + trang giáo viên).
    Giá trị lưu: 'e:<số hình>:<số màu>' (hình có sẵn) hoặc 'data:image/jpeg;base64,…' (ảnh tải lên, đã thu nhỏ 128px).
@@ -1644,7 +1644,7 @@ async function load(){
     // bộ từ / bộ câu dịch thầy/cô giao cho lớp (hw_board/b_<id>)
     const bids=[...new Set([...(c.vsets||[]),...(c.tsets||[])])];BANK={};
     (await Promise.all(bids.map(HW.bank))).forEach(b=>{if(b)BANK[b.id]=b});
-    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261217025120)
+    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261217110400)
     trInit();deckInit();
     await srsInit();
     const les=[...new Set((c.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson))];
@@ -1657,8 +1657,9 @@ async function load(){
 let SRSOK=false;
 async function srsInit(){
   if(!window.SRS)return;
-  if(!SRSOK){SRS.setup({units:window.__SRSU||[],   // mọi trang bài có sổ từ, build_homework.py tự liệt kê từ kit/lessons.py
-    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261217025120',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
+  if(!SRSOK){if(window.GIONG)GIONG.setup(()=>auth.currentUser.getIdToken());
+    SRS.setup({units:window.__SRSU||[],   // mọi trang bài có sổ từ, build_homework.py tự liệt kê từ kit/lessons.py
+    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261217110400',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
     addTime:(Q,sec)=>addTime(Q,'site',sec),onDone:()=>render(),
@@ -1681,7 +1682,7 @@ const unitLes=()=>[...new Set(((CLS&&CLS.assign)||[]).filter(a=>a.kind!=='ext'&&
 const lesTitle=p=>{const a=((CLS&&CLS.assign)||[]).find(x=>x.lesson===p);if(!a||!a.title)return p;const t=a.title.split('·').map(x=>x.trim());return a.kind==='reading'&&t[1]?t[1]:t[0]};
 async function unitInit(){
   if(!unitLes().length)return;
-  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261217025120';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
+  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261217110400';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
   LISTS=window.__VOCL||{};
   await Promise.all(unitLes().map(async p=>{let d={};
     if(vMode(p))try{const s=await F.getDoc(D(p+'_progress',USER.uid));if(s.exists())d=JSON.parse(s.data().data)||{}}catch(e){}
@@ -2088,6 +2089,25 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
     throw new Error('all keys cooling down');
   }
   window.AIF=AIF;window.AIF.count=KEYS.length;
+})();
+
+window.__GIONG=window.__GIONG||"https://goc-hoc-giong.goc-hoc-tu-vung.workers.dev";
+/* Giọng đọc cho từ chưa có bản thu (từ học sinh tự thêm…): hỏi máy chủ kit/may-chu. Chưa có địa chỉ máy chủ hoặc lỗi thì trang vẫn dùng giọng máy. */
+(function(){
+const URL0=window.__GIONG||'',have=new Map(),busy=new Map(),bad=new Set();let tok=null,off=0;
+const norm=w=>String(w||'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase(),ok=w=>w.length<=40&&/^[a-z][a-z' -]*$/.test(w);
+async function get(w){
+  for(const ms of [0,4000,6000,12000]){
+    if(ms)await new Promise(r=>setTimeout(r,ms));
+    const r=await fetch(URL0+'/say?w='+encodeURIComponent(w),{headers:{Authorization:'Bearer '+await tok()}});
+    if(r.status===200){have.set(w,URL.createObjectURL(await r.blob()));return}
+    if(r.status===202)continue;
+    if(r.status===400||r.status===502)bad.add(w);else off=Date.now()+6e5;   // hết mức ngày / máy chủ nghỉ: 10 phút sau hỏi lại
+    return}
+}
+function want(w){w=norm(w);if(!URL0||!tok||!ok(w)||have.has(w)||bad.has(w)||Date.now()<off)return Promise.resolve();
+  if(!busy.has(w))busy.set(w,get(w).catch(()=>{off=Date.now()+6e4}).finally(()=>busy.delete(w)));return busy.get(w)}
+window.GIONG={setup:f=>{tok=f},want,url:w=>have.get(norm(w))||null};
 })();
 
 /* Chặn dán / kéo thả chữ vào ô nhập câu trả lời (tránh chép từ nguồn bên ngoài).
@@ -2499,7 +2519,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&USER&&PROFILE&&PROFILE.cls)load(
    Bộ từ thầy/cô giao (học bằng thẻ ở kit/homework/deck.js): CFG.extra() trả về [{key:'<bộ>:<từ>', u, uname, w, m, bank, known}]
    cho các từ đã học thẻ. Giống thẻ từ vựng trang Unit: từ từng bấm Chưa thuộc → vào lịch ôn; từ Đã thuộc → kiểm tra ngẫu nhiên.
    SRS.check(keys): kiểm tra ngay các từ vừa thuộc (như thẻ ngẫu nhiên: đúng thì ghi ngày, sai thì vào lịch ôn).
-   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261217025120',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
+   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261217110400',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
                     mutate:async fn=>P, getP:()=>P, uid:()=>uid, onDone:()=>{} })
          await SRS.load() · SRS.cardHTML() · SRS.bind(root) · SRS.open() · SRS.stats(P, items) (trang giáo viên)
    ====================================================================== */
@@ -2628,8 +2648,12 @@ function loadAudio(u){
 let cur=null;
 function say(it){
   try{if(cur)cur.pause();speechSynthesis.cancel()}catch(e){}
-  const src=it.m.vid&&AUD[it.u]&&AUD[it.u][it.m.vid];
+  const src=it.m.vid&&AUD[it.u]&&AUD[it.u][it.m.vid],net=!src&&window.GIONG&&GIONG.url(it.w);   // GIONG: giọng từ máy chủ cho từ chưa có bản thu
   if(src){cur=new Audio(src);cur.play().catch(()=>{});return}
+  if(net){const a=cur=new Audio(net);a.play().catch(e=>{if(cur===a&&e.name!=='AbortError')tts(it)});return}
+  if(window.GIONG)GIONG.want(it.w);tts(it);
+}
+function tts(it){
   try{const u=new SpeechSynthesisUtterance(it.w.replace(/\bsb\b/g,'somebody').replace(/\bsth\b/g,'something'));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}
 }
 const hasAud=it=>!!(it.m.vid&&AUD[it.u]&&AUD[it.u][it.m.vid]);
@@ -2725,6 +2749,7 @@ async function again(it){
 }
 /* từ em bôi đen rồi tra ở Góc học (kit/wordbook.js, chế độ hub): đã gặp → ôn lại ngay, chưa có → thêm vào sổ từ. o={w,m,u (bài) hoặc 'hw',ctx} */
 async function addWord(o){
+  if(window.GIONG)GIONG.want(o.w);   // thu sẵn để lát nữa ôn là có
   const n=norm(o.w),old=ITEMS.find(x=>norm(x.w)===n)||[...KNOWN.values()].find(x=>norm(x.w)===n);
   const it=old||{key:o.u+':'+n,u:o.u,uname:'',w:o.w,m:o.m,ctx:o.ctx,rnd:1},had=inBook(it);
   if(S)await again(it);else{S=null;await again(it);try{await load()}catch(e){}}
@@ -2756,6 +2781,7 @@ async function open(only){
   if(!list.length)return}
   M.hidden=false;document.body.style.overflow='hidden';$('#srsBd').innerHTML='<p class="muted" style="text-align:center">Đang chuẩn bị…</p>';
   await Promise.all([...new Set(list.map(i=>i.u))].map(loadAudio));
+  if(window.GIONG)await Promise.race([Promise.all(list.filter(i=>!hasAud(i)).slice(0,12).map(i=>GIONG.want(i.w))),new Promise(r=>setTimeout(r,900))]);   // chờ rất ngắn, chưa có thì dùng giọng máy
   S={quick:!!only,chk:new Set(only?list.filter(x=>x.rnd).map(x=>x.key):[]),q:list.map(it=>({it,tries:0})),i:0,first:{},t0:Date.now(),res:{},total:list.length,sent:{},wb:{},now:new Set()};
   show();
 }
