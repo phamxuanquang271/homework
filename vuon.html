@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217110400';window.__BUILD=V;
+<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217120408';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -2446,9 +2446,8 @@ function multiGouache(own = false) {
 // can see; the paint then knows what is in shadow. Its grid is fixed to the ground so shadow edges do not crawl
 // as the view slides. Only the garden itself does this: portraits and panel pictures have no cast shadows.
 class Sun {
-  constructor(renderer) {
+  constructor(renderer, SM = 2048) {
     this.renderer = renderer;
-    const SM = 2048;
     this.rt = new THREE.WebGLRenderTarget(SM, SM, { depthBuffer: true, stencilBuffer: false, generateMipmaps: false });
     this.rt.depthTexture = new THREE.DepthTexture(SM, SM);
     this.rt.depthTexture.type = THREE.UnsignedIntType;
@@ -2483,16 +2482,16 @@ class Sun {
     SUN.uShadowMat.value.multiplyMatrices(this.bias, cam.projectionMatrix).multiply(cam.matrixWorldInverse);
   }
   // the garden, painted, with the sun's shadows in it
-  render(scene, camera, view) {
+  render(scene, camera, view, moi = true) {
     const r = this.renderer;
-    this._aim(view);
+    if (moi) { this._aim(view);
     r.setRenderTarget(this.rt);
     r.clear(true, true, false);
     scene.overrideMaterial = this.depthOnly;
     SUN.uShadowOn.value = 0;
     r.render(scene, this.cam);
     scene.overrideMaterial = null;
-    r.setRenderTarget(null);
+    r.setRenderTarget(null); }
     SUN.uShadowOn.value = 1;
     r.render(scene, camera);
     SUN.uShadowOn.value = 0;
@@ -6673,13 +6672,22 @@ function model(show){
 function homePts(){const r=LOT/2,o=[[-r,0,-r],[r,0,-r],[-r,0,r],[0,7,0]];for(const k in LOTS){const[a,b]=LOTS[k];for(const[u,v]of[[-1,-1],[1,-1],[-1,1],[1,1]])o.push([a*LOT+u*r,0,b*LOT+v*r])}return o}
 /* ---------- dựng cảnh ---------- */
 const canvas=q('#sheet'),over=q('#over'),c=over.getContext('2d');let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',stencil:false})}catch(e){q('#wait').textContent='Trình duyệt này không vẽ được hình 3D. Em thử bằng Chrome hoặc Safari mới nhé.';throw e}
+/* Mức hình theo sức máy, 0 = đẹp nhất. d: độ nét tối đa (máy tính / điện thoại), s: mấy khung mới vẽ lại bóng đổ, f: khung hình mỗi giây tối đa, o: độ nét lớp chữ/giọt nước,
+   t: phần nét [sáp tô, bút chì] giữ lại. Nét vẽ là thứ nặng nhất: máy không có tăng tốc đồ hoạ mất 0,5 giây mỗi hình nếu vẽ đủ */
+const MUC=[{d:[2,2.5],s:1,f:99,o:2,t:[1,1]},{d:[1.6,2],s:1,f:99,o:2,t:[1,1]},{d:[1.25,1.5],s:2,f:99,o:1.5,t:[.7,1]},{d:[1,1.2],s:3,f:99,o:1,t:[.45,.85]},{d:[.8,1],s:5,f:30,o:1,t:[.2,.6]},{d:[.6,.75],s:10,f:24,o:1,t:[.06,.3]}];
+const kho=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let LV=kho('vuon:muc'),GPU='';
+{const cx=document.createElement('canvas').getContext('webgl2'),e=cx&&cx.getExtension('WEBGL_debug_renderer_info');GPU=e?String(cx.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(cx){const x=cx.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}
+const MEM=/swiftshader|llvmpipe|software|basic render/i.test(GPU);   // máy không có (hoặc đang tắt) tăng tốc đồ hoạ: vẽ bằng CPU
+LV=LV===null||!(+LV>=0&&+LV<MUC.length)?(MEM?5:(navigator.deviceMemory||8)<=2?4:(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4?2:0):+LV;if(MEM)LV=5;
+if(state.calm&&kho('vuon:dong')==='1')state.calm=false;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:LV<3,alpha:false,powerPreference:'high-performance',stencil:false})}catch(e){q('#wait').textContent='Trình duyệt này không vẽ được hình 3D. Em thử bằng Chrome hoặc Safari mới nhé.';throw e}
 renderer.outputColorSpace=THREE.LinearSRGBColorSpace;{const p=rgb('paper');renderer.setClearColor(new THREE.Color(p[0],p[1],p[2]),1)}renderer.sortObjects=true;
 {const gl=renderer.getContext();if(gl.getParameter(gl.DEPTH_BITS)<24)FLAT_BIAS.value=.012}
 canvas.addEventListener('webglcontextlost',e=>e.preventDefault());canvas.addEventListener('webglcontextrestored',()=>location.reload());
-const scene=new THREE.Scene(),view=new View(canvas);seesStrokes(view.camera);const sun=new Sun(renderer),garden=new Garden(scene),art=new FlowerArt(renderer);
-view.maxPpm=260;let quality=1,VW=1,VH=1,OD=1,SHEET=false,BUSY=false,mode='home';
-function size(){VW=innerWidth;VH=innerHeight;if(VW<2||VH<2)return;const d=Math.max(1,Math.min(devicePixelRatio||1,VW<700?2.5:2)*quality);renderer.setPixelRatio(d);renderer.setSize(VW,VH,false);OD=Math.min(2,devicePixelRatio||1);over.width=VW*OD;over.height=VH*OD;view.resize(VW,VH,d);aim(mode,0)}
+const scene=new THREE.Scene(),view=new View(canvas);seesStrokes(view.camera);const sun=new Sun(renderer,LV>=3?1024:2048),garden=new Garden(scene),art=new FlowerArt(renderer);
+view.maxPpm=260;let VW=1,VH=1,OD=1,SHEET=false,BUSY=false,mode='home';
+function size(){VW=innerWidth;VH=innerHeight;if(VW<2||VH<2)return;const M=MUC[LV],d=Math.min(devicePixelRatio||1,M.d[VW<700?1:0]);renderer.setPixelRatio(d);renderer.setSize(VW,VH,false);OD=Math.min(M.o,devicePixelRatio||1);over.width=VW*OD;over.height=VH*OD;view.resize(VW,VH,d);aim(mode,0)}
 let sync=()=>{garden.sync(model(),Date.now());for(const k in bump)delete bump[k]};
 const FLAT=VIEW_F.clone().setY(0).normalize(),TILT=FLAT.dot(VIEW_U);
 /* đưa điểm (x,z) tới độ cao màn hình sy */
@@ -6704,16 +6712,33 @@ function overlay(){c.setTransform(OD,0,0,OD,0,0);c.clearRect(0,0,VW,VH);const no
     c.globalAlpha=1}}
 
 function tags(){tags2();ring();careMarks()}
-let PAUSE=false;let prev=0,slow=0,last=performance.now();
-function frame(dt){state.time+=dt;U.uTime.value=state.time;U.uBoil.value=state.calm?0:Math.floor(state.time*7);U.uWind.value=state.calm?0:1;view.update(dt);garden.update(dt,state.time,Date.now());art.pump(2);sun.render(scene,view.camera,view);overlay();tags()}
-function loop(now){requestAnimationFrame(loop);if(PAUSE){prev=last=now;return}const gap=now-prev;prev=now;if(gap>30&&gap<250)slow+=gap;else slow=Math.max(0,slow-8);if(slow>1800&&quality>.55){slow=0;quality-=.15;const m=mode,t=view.target.clone(),p=view.ppm,f=view.fly;size();mode=m;view.target.copy(t);view.ppm=p;view.fly=f;view.apply()}
+let PAUSE=false;let prev=0,last=performance.now(),dem=0,tong=0,nhanh=0,khung=0,bong='',CHAM=false;
+let dtia=0;
+function frame(dt){if(LV>1&&dtia--<=0){dtia=LV>3?6:30;tia()}state.time+=dt;U.uTime.value=state.time;U.uBoil.value=state.calm?0:Math.floor(state.time*7);U.uWind.value=state.calm?0:1;view.update(dt);garden.update(dt,state.time,Date.now());art.pump(2);const o=view.target,b=o.x.toFixed(2)+o.z.toFixed(2)+view.ppm.toFixed(2);sun.render(scene,view.camera,view,!dt||b!==bong||khung++%MUC[LV].s===0);bong=b;overlay();tags()}
+/* tỉa bớt nét vẽ của cảnh đứng yên theo mức hình; bản đủ nét vẫn giữ để lên mức lại được */
+function tia(){const[ks,kc]=MUC[LV].t;scene.traverse(o=>{const g0=o.userData.du||o.geometry;if(!o.isMesh||!g0.isInstancedBufferGeometry||!g0.attributes.iN||g0.attributes.iP0.usage===THREE.DynamicDrawUsage||g0.instanceCount<200)return;
+  if(o.userData.du&&o.geometry!==o.userData.du&&o.geometry!==o.userData.it){o.userData.du=null;return}if((o.userData.muc??0)===LV)return;o.userData.muc=LV;o.userData.du=g0;if(o.userData.it){o.userData.it.dispose();o.userData.it=null}
+  if(ks===1&&kc===1){o.geometry=g0;return}
+  const A=g0.attributes,n=g0.instanceCount,sh=A.iShape.array,ni=A.iN.array,giu=[];
+  for(let i=0;i<n;i++){const sap=ni[i*4+3]>0,k=sap?ks:kc,dai=sh[i*4],h=Math.abs(Math.sin(sh[i*4+3]*127.1+dai*311.7)*43758.5453)%1;if(h<(sap?k:Math.min(1,k*(dai>1.2?1.8:.7))))giu.push(i)}   // cả nét cùng giữ hoặc cùng bỏ; nét chì dài (đường viền) được ưu tiên
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('corner',A.corner);g.setIndex(g0.index);
+  for(const k in A){if(k==='corner')continue;const a=A[k],z=a.itemSize,r=new a.array.constructor(giu.length*z);giu.forEach((i,j)=>{for(let q=0;q<z;q++)r[j*z+q]=a.array[i*z+q]});g.setAttribute(k,new THREE.InstancedBufferAttribute(r,z,a.normalized))}
+  g.instanceCount=giu.length;g.boundingSphere=g0.boundingSphere;o.geometry=o.userData.it=g})}
+/* đổi mức hình mà giữ nguyên chỗ đang xem */
+function doi(n){LV=n;kho('vuon:muc',n);const m=mode,t=view.target.clone(),p=view.ppm,f=view.fly;size();mode=m;view.target.copy(t);view.ppm=p;view.fly=f;view.apply();tia()}
+/* đo nhịp vẽ mỗi ~1 giây: chậm thì hạ mức (rất chậm hạ 2 mức); mượt lâu thì lần mở sau thử lại mức đẹp hơn */
+let em=0,xau=0;   // em: thời điểm vẽ đều trở lại (bỏ qua mấy giây đầu, lúc máy còn dịch bộ vẽ)
+function nhip(gap){const t=performance.now();if(gap>1500||garden.intro||PAUSE){em=t+3000;dem=tong=0;return}if(!em)em=t+3000;if(t<em)return;dem++;tong+=gap;if(tong<1200||dem<4)return;const tb=tong/dem,dich=Math.max(1000/MUC[LV].f,16.7);dem=tong=0;
+  if(tb>dich+17){nhanh=0;if(++xau<2&&tb<200)return;xau=0;if(LV<MUC.length-1)doi(Math.min(MUC.length-1,LV+(tb>90?2:1)));else if(tb>140&&!CHAM){CHAM=true;toast('Máy này vẽ vườn hơi chậm. Em đóng bớt trang khác, hoặc về Góc học bấm “Ôn nhanh, không mở vườn”.')}}
+  else if((xau=0)||LV&&!MEM&&tb<dich+3&&++nhanh===25)kho('vuon:muc',LV-1)}
+function loop(now){requestAnimationFrame(loop);if(PAUSE){prev=last=now;return}if(MUC[LV].f<60&&now-prev<1000/MUC[LV].f-4)return;nhip(now-prev);prev=now;
   const dt=Math.min(.05,(now-last)/1000);last=now;frame(dt)}
 
 /* màn hình hẹp: vào thẳng luống nhiều cây khát nhất cho dễ nhìn */
 const start=()=>{if(innerWidth>=560)return 'home';const n=l=>Object.values(PL).filter(w=>'l'+w.s[0]===l).reduce((a,w)=>a+(w.dry?10:1),0);return Object.keys(LOTS).sort((a,b)=>n(b)-n(a))[0]||'home'};
 /* ---------- âm thanh ---------- */
 let AC;const tone0=(...n)=>{try{AC??=new(window.AudioContext||webkitAudioContext);n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.36)})}catch{}};
-const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,''));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch{}},ear='speechSynthesis'in window?'<button class="alt" id="ear">Nghe</button>':'';
+const say=t=>{const G=(()=>{try{return parent!==window&&parent.GIONG}catch(e){return null}})();if(G)G.play(t,()=>tts(t));else tts(t)},tts=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,''));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch{}},ear='speechSynthesis'in window?'<button class="alt" id="ear">Nghe</button>':'';
 const bindEar=t=>{if(q('#ear'))q('#ear').onclick=()=>say(t)};
 
 // ===================== CÁC LOÀI DỰNG THÊM (chèn trước thu-3d.js, cùng khối với game-goc.js) =====================
@@ -7160,8 +7185,12 @@ const got=new Promise(r=>{addEventListener('message',e=>{if(e.source!==parent||!
   else if(m.vuon==='hide'){PAUSE=true;SND.stop()}
   else if(m.vuon==='show'){PAUSE=false;mode=start();size();SND.wake();setTimeout(news,900)}})});
 let LIVE=false,FIRST=null;
+/* máy đang bật "giảm chuyển động" (hay gặp ở máy yếu hoặc đang tiết kiệm pin): vườn đứng yên, cho em một nút để bật lại */
+function nutDong(){if(!state.calm)return;const b=document.createElement('button');b.id='dong';b.textContent='▶ Bật chuyển động';b.title='Máy của em đang tắt hiệu ứng chuyển động nên khu vườn đứng yên';
+  b.style.cssText='position:fixed;z-index:2;left:50%;top:calc(104px + var(--t));transform:translateX(-50%);min-height:44px;padding:0 16px;border-radius:14px;background:var(--pine);color:#fff;font-weight:700;font-size:15px;box-shadow:var(--sh);white-space:nowrap';
+  b.onclick=()=>{state.calm=false;kho('vuon:dong','1');b.remove();toast('Đã bật chuyển động. Các bạn thú và cây sẽ cử động nhé.')};document.body.appendChild(b)}
 (async()=>{up({vuon:'ready'});[U.uTooth.value,U.uCloud.value]=await Promise.all([loadTextureAsync(TOOTH_URL),loadTextureAsync(CLOUD_URL),got]);
-  setData(FIRST);LIVE=true;SND.wake();mode=start();size();q('#wait').classList.add('gone');requestAnimationFrame(loop);const sn=setInterval(()=>{if(garden.intro)return;clearInterval(sn);setTimeout(()=>{if(mode===start()&&!SHEET)snap();news()},1500)},700);
-  window.__v={frame,garden,view,renderer,D:()=>D,PL:()=>PL,wordCard,list,guide,aim,quality:()=>quality,LUAT,shop,order,purse,more,landMode,landCard,putStart,putTo,petCard,PETS:()=>PETS,art,trim,petSheet,petSpec,itemSpec,act,state:()=>({PUT,LAND,mode,SHEET,SOW}),sowAsk,sowStart,sowTap,sowEnd,bugAsk,weedAsk,bugIds,WEEDS:()=>WEEDS,misspell,haiAsk,news,SND,DL:()=>DL}})().catch(e=>{console.error(e);q('#wait').textContent='Khu vườn chưa vẽ được. Em đóng rồi mở lại nhé.'});
+  setData(FIRST);LIVE=true;nutDong();SND.wake();mode=start();size();q('#wait').classList.add('gone');requestAnimationFrame(loop);const sn=setInterval(()=>{if(garden.intro)return;clearInterval(sn);setTimeout(()=>{if(mode===start()&&!SHEET)snap();news()},1500)},700);
+  window.__v={frame,garden,view,renderer,D:()=>D,PL:()=>PL,wordCard,list,guide,aim,quality:()=>LV,doi,MUC,gpu:()=>GPU,LUAT,shop,order,purse,more,landMode,landCard,putStart,putTo,petCard,PETS:()=>PETS,art,trim,petSheet,petSpec,itemSpec,act,state:()=>({PUT,LAND,mode,SHEET,SOW}),sowAsk,sowStart,sowTap,sowEnd,bugAsk,weedAsk,bugIds,WEEDS:()=>WEEDS,misspell,haiAsk,news,SND,DL:()=>DL}})().catch(e=>{console.error(e);q('#wait').textContent='Khu vườn chưa vẽ được. Em đóng rồi mở lại nhé.'});
 }
 </script></body></html>
