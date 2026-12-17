@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217120408';window.__BUILD=V;
+<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261217132708';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -7133,9 +7133,9 @@ const SND=(()=>{
   set(AMB,(O.t?1.8:0)*(SHEET?.4:1)*duck);const gust=.6+.4*Math.sin(t*.23)+.25*Math.sin(t*.61+1);set(wind,.05*gust);set(wind.w2,.011*gust*gust);const L=V2().land||{};let po=near(LOT,LOT,17),be=0;for(const c in L){const[a,b]=c.split(',').map(Number);if(L[c]==='pond')po=Math.max(po,near(a*LOT,b*LOT,17));if(L[c]==='hives')be=Math.max(be,near(a*LOT,b*LOT,13))}
   const nt=night(),nen=nt?'toi':'sang';load(nen);if(po>0)load('ao');if(be>0&&!nt)load('ong');for(const p of (typeof D!=='undefined'&&D.pets)||[])load(p.k);
   for(const n of ['sang','toi']){const b=n===nen||BED[n]?bed(n,AMB):0;if(b)set(b,n===nen?.15*(.85+.15*gust):0,1.5)}if(has(nen)){set(wind,0);set(wind.w2,0)}
-  const ba=BED.ao||po>0?bed('ao',AMB):0,bo=BED.ong||be>0?bed('ong',AMB):0;if(ba)set(ba,.2*po*z);if(bo)set(bo,nt?0:.13*be*z);
+  const ba=BED.ao||po>0?bed('ao',AMB):0,bo=BED.ong||be>0?bed('ong',AMB):0;if(ba)set(ba,.09*po*z);if(bo)set(bo,nt?0:.13*be*z);
   const nh=nt&&'nhactoi' in TIENG?'nhactoi':'nhacsang';if(O.n)load(nh);for(const n of ['nhacsang','nhactoi'])if(BED[n]||O.n&&n===nh){const b=bed(n,M);if(b)set(b,O.n&&n===nh?.3*(SHEET?.6:1)*duck:0,1)}
-  set(pond,ba?0:.1*po*z);set(bee,bo||nt?0:.05*be*z);if(!ba&&po>.3&&Math.random()<.05*po)osc([R(500,900),R(1100,1700)],t,.08,.03*po,{to:AMB});
+  set(pond,ba?0:.05*po*z);set(bee,bo||nt?0:.05*be*z);if(!ba&&po>.3&&Math.random()<.05*po)osc([R(500,900),R(1100,1700)],t,.08,.015*po,{to:AMB});
   const ch=['chim1','chim2','chim3'].filter(has);if(O.t&&t>nextBird){if(nt)has('toi')||cricket(t+.05);else if(ch.length){const n=ch[Math.random()*ch.length|0];play(n,t+.05,{v:(VOL[n]||.5)*R(.25,.8),vary:.1,pan:R(-.85,.85),echo:.3,to:AMB})}else bird(t+.05);nextBird=t+(night()?R(1.1,3):R(2.2,7.5))}if(O.n&&!has(nh)&&t>nextMus)nextMus=t+music(t+.03)}
  const V2=()=>(typeof D!=='undefined'&&D.vg)||{};
  const run=f=>{if(!O.t)return;if(!init())return;if(A.state==='suspended')A.resume().then(()=>f(A.currentTime+.01)).catch(()=>{});else f(A.currentTime+.01)};
