@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261219235221';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261220161309';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -518,7 +518,7 @@ window.VUON={setup:c=>{CFG=c},cardHTML,bind,refresh,open,data,petPic,petBig};
 </script>
 <script>
 window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","databaseURL":"https://ielts-selfstudy-default-rtdb.firebaseio.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};
-window.__SRSU=window.__SRSU||[{"p": "u1", "name": "Unit 1", "audio": "../unit1-selfstudy/unit1-vocab-audio.js?v=20261219235221"}, {"p": "u2", "name": "Unit 2", "audio": "../unit2-selfstudy/unit2-vocab-audio.js?v=20261219235221"}, {"p": "u2w", "name": "Unit 2 · Workbook", "audio": "../unit2-workbook/u2w-vocab-audio.js?v=20261219235221"}, {"p": "cb1", "name": "Close-up B2 · Unit 1", "audio": "../closeupb2-unit1/cb1-vocab-audio.js?v=20261219235221"}, {"p": "cb1w", "name": "Close-up B2 · Unit 1 · Workbook", "audio": "../closeupb2-unit1-workbook/cb1w-vocab-audio.js?v=20261219235221"}, {"p": "cb2", "name": "Close-up B2 · Unit 2", "audio": "../closeupb2-unit2/cb2-vocab-audio.js?v=20261219235221"}, {"p": "rm1", "name": "Roadmap B1 · Unit 1", "audio": "../roadmapb1-unit1/rm1-vocab-audio.js?v=20261219235221"}, {"p": "ge1", "name": "Gold Experience B1 · Unit 1", "audio": "../goldexpb1-unit1/ge1-vocab-audio.js?v=20261219235221"}, {"p": "bp31", "name": "Blueprint 3 · Unit 1", "audio": ""}, {"p": "c1t", "name": "Upstream C1 · Progress Tests", "audio": "../upstreamc1-tests/c1t-vocab-audio.js?v=20261219235221"}, {"p": "c1t2", "name": "Upstream C1 · Progress Test 2", "audio": "../upstreamc1-test2/c1t2-vocab-audio.js?v=20261219235221"}, {"p": "u1t", "name": "Upstream C1 · Unit 1 Test", "audio": "../upstreamc1-unit1-test/u1t-vocab-audio.js?v=20261219235221"}, {"p": "hk7", "name": "Tiếng Anh 7", "audio": "../tienganh7-hk1/hk7-vocab-audio.js?v=20261219235221"}, {"p": "maps", "name": "When maps were made for the public", "rd": 1}];
+window.__SRSU=window.__SRSU||[{"p": "u1", "name": "Unit 1", "audio": "../unit1-selfstudy/unit1-vocab-audio.js?v=20261220161309"}, {"p": "u2", "name": "Unit 2", "audio": "../unit2-selfstudy/unit2-vocab-audio.js?v=20261220161309"}, {"p": "u2w", "name": "Unit 2 · Workbook", "audio": "../unit2-workbook/u2w-vocab-audio.js?v=20261220161309"}, {"p": "cb1", "name": "Close-up B2 · Unit 1", "audio": "../closeupb2-unit1/cb1-vocab-audio.js?v=20261220161309"}, {"p": "cb1w", "name": "Close-up B2 · Unit 1 · Workbook", "audio": "../closeupb2-unit1-workbook/cb1w-vocab-audio.js?v=20261220161309"}, {"p": "cb2", "name": "Close-up B2 · Unit 2", "audio": "../closeupb2-unit2/cb2-vocab-audio.js?v=20261220161309"}, {"p": "rm1", "name": "Roadmap B1 · Unit 1", "audio": "../roadmapb1-unit1/rm1-vocab-audio.js?v=20261220161309"}, {"p": "ge1", "name": "Gold Experience B1 · Unit 1", "audio": "../goldexpb1-unit1/ge1-vocab-audio.js?v=20261220161309"}, {"p": "bp31", "name": "Blueprint 3 · Unit 1", "audio": ""}, {"p": "c1t", "name": "Upstream C1 · Progress Tests", "audio": "../upstreamc1-tests/c1t-vocab-audio.js?v=20261220161309"}, {"p": "c1t2", "name": "Upstream C1 · Progress Test 2", "audio": "../upstreamc1-test2/c1t2-vocab-audio.js?v=20261220161309"}, {"p": "u1t", "name": "Upstream C1 · Unit 1 Test", "audio": "../upstreamc1-unit1-test/u1t-vocab-audio.js?v=20261220161309"}, {"p": "hk7", "name": "Tiếng Anh 7", "audio": "../tienganh7-hk1/hk7-vocab-audio.js?v=20261220161309"}, {"p": "maps", "name": "When maps were made for the public", "rd": 1}];
 </script>
 <script>/* Ảnh đại diện dùng chung (trang học sinh + trang giáo viên).
    Giá trị lưu: 'e:<số hình>:<số màu>' (hình có sẵn) hoặc 'data:image/jpeg;base64,…' (ảnh tải lên, đã thu nhỏ 128px).
@@ -1545,6 +1545,8 @@ const HW={
   async me(uid){const s=await F.getDoc(D('hw_board',uid));return s.exists()?s.data():null},
   async cls(code){if(!code)return null;const s=await F.getDoc(D('hw_board','c_'+code));return s.exists()?s.data():null},
   async save(uid,d){await F.setDoc(D('hw_board',uid),{name:d.name,cls:d.cls,score:0,answered:0,done:Math.min(100,d.done|0),mode:d.mode==='anon'?'anon':'google',updated:F.serverTimestamp()})},
+  /* giao theo từng bài: số câu đã làm của mỗi bài, đọc từ <bài>_progress */
+  async exd(pfx,uid){const s=await F.getDoc(D(pfx+'_progress',uid)),o={};let j={};try{j=JSON.parse(s.data().data)||{}}catch(e){}for(const[k,v]of Object.entries(j)){if(!k.startsWith(pfx+':'))continue;try{const x=JSON.parse(v);if(x&&x.done&&typeof x.done==='object')o[k.slice(pfx.length+1)]=Object.keys(x.done).length}catch(e){}}return o},
   async lesson(pfx,uid){const s=await F.getDoc(D(pfx+'_board',uid));return s.exists()?(s.data().answered|0):0},
   async bank(id){try{const s=await F.getDoc(D('hw_board',id));return s.exists()?{id,...s.data()}:null}catch(e){return null}},
   async goal(uid){try{const s=await F.getDoc(D('hw_review',uid));return s.exists()&&s.data().goal?s.data().goal|0:60}catch(e){return 60}},
@@ -1576,7 +1578,7 @@ function dailyOf(a){if(!(a.days>0&&a.daily>0&&a.start))return null;const t=dayKe
 function addTime(P,pf,sec,k=dayKey()){P.time=P.time||{};P.time[k]=P.time[k]||{};P.time[k][pf]=Math.max(0,(P.time[k][pf]|0)+Math.round(sec))}
 
 let BANK={};
-let USER=null,PROFILE=null,BUSY=false,CLS=null,P={},LES={},GOAL=60,FILTER='todo',TICK=null;
+let USER=null,PROFILE=null,BUSY=false,CLS=null,P={},LES={},EXD={},GOAL=60,FILTER='todo',TICK=null;
 A.onAuthStateChanged(auth,async u=>{
   if(BUSY)return;USER=u;
   if(!u){PROFILE=null;who();login();return}
@@ -1670,16 +1672,17 @@ async function load(){
   try{
     const [c,p,g]=await Promise.all([HW.cls(PROFILE.cls),HW.prog(USER.uid).then(x=>{PFAIL=false;return x}).catch(()=>{PFAIL=true;return {}}),HW.goal(USER.uid)]);
     if(!c){PROFILE.cls='';await HW.save(USER.uid,PROFILE).catch(()=>{});join('Lớp cũ không còn nữa. Nhập mã lớp mới nhé.');return}
-    CLS=c;P=p||{};GOAL=g;
+    CLS={...c,assign:(c.assign||[]).filter(a=>!a.to||!a.to.length||a.to.includes(USER.uid))};P=p||{};GOAL=g;   // việc chỉ giao cho vài em thì em khác không thấy
     await classWords(c).catch(()=>{});liveWatch();
     // bộ từ / bộ câu dịch thầy/cô giao cho lớp (hw_board/b_<id>)
     const bids=[...new Set([...(c.vsets||[]),...(c.tsets||[])])];BANK={};
     (await Promise.all(bids.map(HW.bank))).forEach(b=>{if(b)BANK[b.id]=b});
-    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261219235221)
+    await unitInit();   // bài Unit được giao: bộ từ đầu mục + câu bài đọc (vocab-lists.js?v=20261220161309)
     trInit();deckInit();
     await srsInit();
     const les=[...new Set((c.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson))];
     await Promise.all(les.map(async x=>{try{LES[x]=await HW.lesson(x,USER.uid)}catch(e){LES[x]=LES[x]|0}}));
+    await Promise.all([...new Set(CLS.assign.filter(a=>a.ex).map(a=>a.lesson))].map(async x=>{try{EXD[x]=await HW.exd(x,USER.uid)}catch(e){EXD[x]=EXD[x]||{}}}));
     render();
   }catch(e){app.innerHTML=`<div class="card lerr"><img class="hinh" src="hinh/loi-mang.webp" alt="" onerror="this.remove()"><div>Chưa tải được bài tập (kiểm tra mạng).</div><button class="go" id="rt">Thử lại</button></div>`;$('#rt').onclick=load}
   finally{loading=false}
@@ -1690,7 +1693,7 @@ async function srsInit(){
   if(!window.SRS)return;
   if(!SRSOK){if(window.GIONG)GIONG.setup(()=>auth.currentUser.getIdToken());
     SRS.setup({units:window.__SRSU||[],   // mọi trang bài có sổ từ, build_homework.py tự liệt kê từ kit/lessons.py
-    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261219235221',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext').map(a=>a.lesson).filter(Boolean),
+    uid:()=>USER.uid,getP:()=>P,fill:true,lists:'vocab-lists.js?v=20261220161309',assigned:()=>(CLS&&CLS.assign||[]).filter(a=>a.kind!=='ext'&&!a.ex).map(a=>a.lesson).filter(Boolean),
     read:async(coll,uid)=>{const s=await F.getDoc(D(coll,uid));if(!s.exists())return null;try{return JSON.parse(s.data().data)}catch(e){return null}},
     mutate:async fn=>{P=await HW.mutate(USER.uid,fn);return P},
     addTime:(Q,sec)=>addTime(Q,'site',sec),onDone:()=>render(),
@@ -1709,11 +1712,11 @@ const vSets=()=>[...uSets(),...((CLS&&CLS.vsets)||[]).map(id=>BANK[id]).filter(b
    "Đã thuộc" dùng chung với trang Unit: đọc <p>_progress/<uid> [<p>:voc].k; học sinh bấm Đã thuộc ở đây thì ghi thêm vào đó
    (trang Unit gộp k khi đồng bộ, nên học ở đâu cũng tính là đã học). */
 let LISTS=null,UK={};
-const unitLes=()=>[...new Set(((CLS&&CLS.assign)||[]).filter(a=>a.kind!=='ext'&&a.lesson).map(a=>a.lesson))];
+const unitLes=()=>[...new Set(((CLS&&CLS.assign)||[]).filter(a=>a.kind!=='ext'&&a.lesson&&!a.ex).map(a=>a.lesson))];
 const lesTitle=p=>{const a=((CLS&&CLS.assign)||[]).find(x=>x.lesson===p);if(!a||!a.title)return p;const t=a.title.split('·').map(x=>x.trim());return a.kind==='reading'&&t[1]?t[1]:t[0]};
 async function unitInit(){
   if(!unitLes().length)return;
-  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261219235221';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
+  if(!window.__VOCL)await new Promise(ok=>{const sc=document.createElement('script');sc.src='vocab-lists.js?v=20261220161309';sc.onload=sc.onerror=()=>ok();document.head.appendChild(sc)});
   LISTS=window.__VOCL||{};
   await Promise.all(unitLes().map(async p=>{let d={};
     if(vMode(p))try{const s=await F.getDoc(D(p+'_progress',USER.uid));if(s.exists())d=JSON.parse(s.data().data)||{}}catch(e){}
@@ -1795,7 +1798,7 @@ function tasks(){
   for(const a of (CLS.assign||[])){
     const pf=pfOf(a);
     const dl=dailyOf(a);
-    if(pf==='site'){const n=Math.min(LES[a.lesson]|0,a.total|0),done=a.total>0&&n>=a.total&&(!dl||dl.all);
+    if(pf==='site'){const n=Math.min(a.ex?a.ex.reduce((t,x)=>t+((EXD[a.lesson]||{})[x]|0),0):LES[a.lesson]|0,a.total|0),done=a.total>0&&n>=a.total&&(!dl||dl.all);
       out.push({id:a.id,pf,title:a.title,url:a.url,due:a.due||'',min:dl?0:a.min|0,note:a.note||'',site:true,n,total:a.total|0,done,doneAt:done?1:0,dl});}
     else{const d=(P.done||{})[a.id],url=a.url||'',need=url?((a.min|0)>0?(a.min|0)*60:60):0;
       const tm=((P.timed||{})[a.id]|0)+(P.timer&&P.timer.id===a.id&&P.timer.via==='open'?runSec():0);
@@ -2564,7 +2567,7 @@ window.GIONG={setup:f=>{tok=f},want,play,stop,has:w=>!!(file(w)||have.get(norm(w
    Bộ từ thầy/cô giao (học bằng thẻ ở kit/homework/deck.js): CFG.extra() trả về [{key:'<bộ>:<từ>', u, uname, w, m, bank, known}]
    cho các từ đã học thẻ. Giống thẻ từ vựng trang Unit: từ từng bấm Chưa thuộc → vào lịch ôn; từ Đã thuộc → kiểm tra ngẫu nhiên.
    SRS.check(keys): kiểm tra ngay các từ vừa thuộc (như thẻ ngẫu nhiên: đúng thì ghi ngày, sai thì vào lịch ôn).
-   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261219235221',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
+   Dùng: SRS.setup({units:[{p:'u1',audio:'…/unit1-vocab-audio.js?v=20261220161309',name:'Unit 1'},…], read:async(coll,uid)=>data|null,
                     mutate:async fn=>P, getP:()=>P, uid:()=>uid, onDone:()=>{} })
          await SRS.load() · SRS.cardHTML() · SRS.bind(root) · SRS.open() · SRS.stats(P, items) (trang giáo viên)
    ====================================================================== */
@@ -3041,7 +3044,7 @@ const css=document.createElement('style');css.textContent=`
 #wbDict .wdF{display:flex;gap:8px;padding:0 14px 12px}#wbDict .wdF .wbBtn{flex:1}
 #wbDict .wdF .have{flex:1;text-align:center;font:700 14px/1 system-ui,sans-serif;color:#3e8e5e;padding:11px 0;background:#e8f4ec;border-radius:9px}
 #wbDict .wdB.t{display:grid;gap:1px}#wbDict .wdB.t .wdTag{display:flex;align-items:center;gap:6px}#wbDict .wdB.t textarea,#wbDict .wdB.t input{display:block;width:100%;box-sizing:border-box;margin:0 -6px;width:calc(100% + 12px);padding:3px 6px;border:0;border-radius:7px;background:transparent;font:inherit;color:inherit;resize:none;overflow:hidden;cursor:text}
-#wbDict .wdB.t .wdTag input{width:64px;margin:0;font-weight:700;color:#1f3b36;background:#eef4f1;padding:1px 6px}#wbDict .wdB.t .wdEx textarea[name=exVi]{color:#6a6252;font-style:italic}#wbDict .wdB.t:not(.on) textarea,#wbDict .wdB.t:not(.on) input{cursor:text;outline:0}#wbDict .wdB.t.on textarea,#wbDict .wdB.t.on input{background:#fff3d6;box-shadow:inset 0 0 0 1px #e3c98d}#wbDict .wdB.t:not(.on) ::placeholder{color:transparent}#wbDict .wdB.t:not(.on) .wait::placeholder{color:#75705f}#wbDict .wdF .ed{flex:none;background:#fff;color:#1f3b36;border:1px solid #d8d0c0}#wbDict .wdB.t.on textarea:focus,#wbDict .wdB.t.on input:focus{background:#fff;outline:2px solid #ff7a4d}#wbDict .wdB.t ::placeholder{color:#75705f;font-weight:400;opacity:1}
+#wbDict .wdB.t .wdTag input{width:96px;margin:0;font-weight:700;color:#1f3b36;background:#eef4f1;padding:2px 8px;text-align:center}#wbDict .wdB.t [hidden]{display:none}#wbDict .wdB.t .wdTag{margin-bottom:3px}#wbDict .wdB.t .wdEx textarea[name=exVi]{color:#6a6252;font-style:italic}#wbDict .wdB.t:not(.on) textarea,#wbDict .wdB.t:not(.on) input{cursor:text;outline:0}#wbDict .wdB.t.on textarea,#wbDict .wdB.t.on input{background:#fff3d6;box-shadow:inset 0 0 0 1px #e3c98d}#wbDict .wdB.t:not(.on) ::placeholder{color:transparent}#wbDict .wdB.t:not(.on) .wait::placeholder{color:#75705f}#wbDict .wdF .ed{flex:none;background:#fff;color:#1f3b36;border:1px solid #d8d0c0}#wbDict .wdB.t.on textarea:focus,#wbDict .wdB.t.on input:focus{background:#fff;outline:2px solid #ff7a4d}#wbDict .wdB.t ::placeholder{color:#75705f;font-weight:400;opacity:1}
 @media(max-width:560px){#wbDict{left:10px!important;right:10px;width:auto;top:auto!important;bottom:10px}}
 `;document.head.appendChild(css);
 
@@ -3155,13 +3158,13 @@ function dict(p,rect){
     document.addEventListener('pointerdown',e=>{if(DC&&!DC.hidden&&!DC.dataset.ed&&!DC.contains(e.target)&&e.target.id!=='wbChip')DC.hidden=true},true)}
   const hb=document.getElementById('hlBar');if(hb)hb.hidden=true;
   const T0=TCH(),gvOf=()=>HUB?null:T0&&T0.get?T0.get(w):(load().items.find(x=>x.id===norm(w)&&x.m&&x.m.gv)||{}).m;const gv=gvOf();   // nghĩa thầy/cô đã ghi cho lớp
-  let m=gv||(HUB?HUB.find(w):fromReading(w)||fromUnit(w)),done='';let from=gv?(T0?'Nghĩa đã lưu cho lớp':'Nghĩa thầy/cô ghi'):m?'Từ vựng của bài':'';
-  if(!m){const c=cGet(cKey(w,p.ctx||p.hint));if(c){m=c;from=p.ctx||p.hint?'Nghĩa theo câu này':'Nghĩa thông dụng'}}
+  let m=gv||(HUB?HUB.find(w):fromReading(w)||fromUnit(w)),done='';let from=gv?(T0?'Nghĩa đã lưu cho lớp':'Nghĩa thầy/cô ghi'):'';
+  if(!m){const c=cGet(cKey(w,p.ctx||p.hint));if(c){m=c;from=''}}
   /* có nghĩa rồi: đổi đầu thẻ sang thể gốc; thể gốc đã có nghĩa thầy/cô ghi thì lấy nghĩa đó */
   const base=()=>{if(!m||m.gv)return;w=baseOf(w0,m);const g=w!==w0&&gvOf();if(g){m=g;from=T0?'Nghĩa đã lưu cho lớp':'Nghĩa thầy/cô ghi'}};base();
   let draw=()=>{if(seq!==DSEQ)return;const T=TCH();if(T&&!HUB)return drawT(T);const have=HUB?!!done:api.has(w);
     DC.innerHTML=`<div class="wdH"><b>${esc(w)}</b><span class="ipa">${esc((m&&m.ipa)||'')}</span><span class="sp"></span><button type="button" data-a="say" title="Nghe phát âm">🔊</button><button type="button" data-a="x" title="Đóng">✕</button></div>
-      <div class="wdB">${m?`<div class="wdTag">${m.pos?`<b>${esc(m.pos)}</b>`:''}${esc(from)}</div><div class="wdVi">${esc(m.vi)}</div>${m.en?`<div class="wdEn">${esc(m.en)}</div>`:''}${m.ex?`<div class="wdEx">${esc(m.ex)}${m.exVi?`<i>${esc(m.exVi)}</i>`:''}</div>`:''}`
+      <div class="wdB">${m?`${m.pos||from?`<div class="wdTag">${m.pos?`<b>${esc(m.pos)}</b>`:''}${esc(from)}</div>`:''}<div class="wdVi">${esc(m.vi)}</div>${m.en?`<div class="wdEn">${esc(m.en)}</div>`:''}${m.ex?`<div class="wdEx">${esc(m.ex)}${m.exVi?`<i>${esc(m.exVi)}</i>`:''}</div>`:''}`
         :`<div class="wdLoad">${DC.dataset.fail?'Chưa tra được nghĩa (mạng yếu?). Thử lại sau nhé.':(p.ctx||p.hint?'Đang tra nghĩa theo câu…':'Đang tra nghĩa…')}</div>`}</div>
       <div class="wdF">${have?`<div class="have">${esc(done||'✓ Đã có trong sổ từ')}</div>`:`<button class="wbBtn" type="button" data-a="add" ${HUB&&!m&&!DC.dataset.fail?'disabled':''}>＋ Thêm vào sổ từ</button>`}</div>`;
     DC.querySelector('[data-a=x]').onclick=()=>{DC.hidden=true};
@@ -3174,7 +3177,7 @@ function dict(p,rect){
     DC.innerHTML=`<div class="wdH"><b>${esc(w)}</b><span class="ipa">${esc((m&&m.ipa)||'')}</span><span class="sp"></span><button type="button" data-a="say" title="Nghe phát âm">🔊</button><button type="button" data-a="x" title="Đóng">✕</button></div>
       <div class="wdB t"><div class="wdTag"><input name="pos" readonly maxlength="30" autocomplete="off" aria-label="Từ loại" placeholder="từ loại" value="${esc((m&&m.pos)||'')}"><span class="fr"></span></div><div class="wdVi">${ta('vi',wait?'Đang tra nghĩa…':'Nghĩa tiếng Việt')}</div><div class="wdEn">${ta('en','Giải thích tiếng Anh')}</div><div class="wdEx">${ta('ex','Câu ví dụ')}${ta('exVi','Dịch câu ví dụ')}</div></div>
       <div class="wdF"></div>`;
-    const el=k=>DC.querySelector(`[name=${k}]`),val=k=>el(k).value.replace(/\s+/g,' ').trim(),fitH=()=>{DC.querySelectorAll('textarea').forEach(x=>{x.style.height='auto';x.style.height=x.scrollHeight+'px'})};
+    const el=k=>DC.querySelector(`[name=${k}]`),val=k=>el(k).value.replace(/\s+/g,' ').trim(),fitH=()=>{const o=el('pos');DC.querySelector('.wdTag').hidden=false;o.hidden=!on&&!o.value;if(on)o.style.width='';else{o.style.width='0';o.style.width=o.scrollWidth+2+'px'}DC.querySelector('.wdTag').hidden=o.hidden&&!DC.querySelector('.fr').textContent;DC.querySelectorAll('textarea').forEach(x=>{x.style.height='auto';x.style.height=x.scrollHeight+'px'})};
     const mode=x=>{on=x;DC.querySelector('.wdB').classList.toggle('on',x);FS.forEach(k=>el(k).readOnly=!x)};
     const foot=()=>{const have=T.has(w),d=dirty.size>0,F=DC.querySelector('.wdF');DC.querySelector('.fr').textContent=d?'Đã sửa, chưa lưu':on?'Bấm vào dòng cần sửa rồi gõ':m?from:DC.dataset.fail?'Chưa tra được nghĩa':'';
       if(on)DC.dataset.ed=1;else delete DC.dataset.ed;
@@ -3196,7 +3199,7 @@ function dict(p,rect){
     DC.style.top=top+'px';DC.style.left=Math.max(10,Math.min(innerWidth-W-10,r.left+(r.width||0)/2-W/2))+'px'};
   const draw0=draw;draw=()=>{draw0();place()};
   delete DC.dataset.fail;delete DC.dataset.ed;DC.hidden=false;draw();
-  if(!m)aiMean(w,p.ctx||p.hint).then(x=>{if(seq!==DSEQ)return;if(x){if(m)return;m=x;from=p.ctx||p.hint?'Nghĩa theo câu này':'Nghĩa thông dụng';cSet(cKey(w0,p.ctx||p.hint),x);base()}else if(!m)DC.dataset.fail=1;if(TCH()&&!HUB)drawT.got();else draw()});
+  if(!m)aiMean(w,p.ctx||p.hint).then(x=>{if(seq!==DSEQ)return;if(x){if(m)return;m=x;from='';cSet(cKey(w0,p.ctx||p.hint),x);base()}else if(!m)DC.dataset.fail=1;if(TCH()&&!HUB)drawT.got();else draw()});
 }
 function fillMissing(){load().items.filter(x=>!x.m).slice(0,8).forEach(x=>lookup(x.id))}
 
