@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261225025510';window.__BUILD=V;
+<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261225032418';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -6517,7 +6517,7 @@ function growWeeds(v,k,n){const T=occupied(v),W=v.care.w,odd=allSlots(v).filter(
 function growBugs(P,v,words,k,n){const c=v.care,S=P.srs||{},L=words.filter(w=>v.pos[w.id]&&!c.s[w.id]).map(w=>[(S[w.id]&&S[w.id].lap>0?0:1)+(hash(k+w.id)%1000)/1000*1.6,w.id]).sort((a,b)=>a[0]-b[0]);L.slice(0,n).forEach(x=>c.s[x[1]]=k)}
 const nPlanted=v=>Object.keys(v.pos||{}).length;
 const newBugs=v=>Math.max(2,Math.ceil(nPlanted(v)/40)),newWeeds=v=>Math.max(3,v.bd|0);
-const cared=(P,k)=>sec(P,k)>=900||!!((P.srsLog||{})[k]||{}).n;
+const cared=(P,k)=>{const L=(P.srsLog||{})[k]||{};return sec(P,k)>=900||!!(L.n&&!L.dd)};   // dd: mới ôn dở vài từ (kit/srs.js)
 /* số ngày liền không chăm, tính đến hết ngày k; không tính trước ngày bắt đầu chơi */
 function missTo(P,v,k,from){let n=0;const f=from&&from>v.at?from:v.at;while(n<400&&k>=f&&!cared(P,k)){n++;k=shift(k,-1)}return n}
 const PETGO=7,OLDGO=14;
