@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261225021822';window.__BUILD=V;
+<html lang="vi"><head><meta charset="utf-8"><script id="vchk">(function(){var V='20261225025011';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -7091,7 +7091,7 @@ const SND=(()=>{
   wind=G(.05,AMB);loopNoise('lowpass',420,.3,wind);const w2=G(.012,AMB);loopNoise('bandpass',1900,.5,w2);wind.w2=w2;
   pond=G(0,AMB);loopNoise('bandpass',760,.9,G(.5,pond));loopNoise('bandpass',2300,1.4,G(.16,pond));
   bee=G(0,AMB);const lf=A.createOscillator(),lg=G(9,bee);lg.disconnect();lf.frequency.value=5.3;lf.connect(lg);for(const f of [196,233,247]){const o=A.createOscillator(),b=A.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lg.connect(o.frequency);b.type='bandpass';b.frequency.value=620;b.Q.value=1.1;o.connect(b);b.connect(G(.3,bee));o.start()}lf.start();FXN.forEach(load);return A}
- const ready=()=>{if(!init())return false;if(A.state==='suspended')A.resume();return A.state==='running'};
+ const ready=()=>{if(!init())return false;if(A.state!=='running')A.resume();return A.state==='running'};
  /* một nốt: tần số chạy theo fs, âm lượng lên nhanh rồi tắt dần */
  function osc(fs,t,len,vol,{type='sine',to,at=.008,fil,q=1,vib}={}){const o=A.createOscillator(),g=A.createGain();o.type=type;fs=[].concat(fs);o.frequency.setValueAtTime(fs[0],t);fs.slice(1).forEach((f,i)=>o.frequency.exponentialRampToValueAtTime(f,t+len*(i+1)/(fs.length-1)));
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+len);if(vib){const l=A.createOscillator(),lg=A.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+len)}

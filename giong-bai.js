@@ -20,9 +20,9 @@ function stop(){seq++;try{if(AU)AU.pause()}catch(e){}try{speechSynthesis.cancel(
 function play(w,alt){
   stop();const me=seq,src=file(w)||have.get(norm(w));
   if(!src){want(w);alt&&alt();return}
-  if(!AU)AU=new Audio();   // dùng lại một thẻ audio: điện thoại đã cho phát một lần thì phát tiếp được
+  if(!AU)AU=window.LOA?LOA.el():new Audio();   // dùng chung một thẻ audio (LOA, kit/keyclick.js): điện thoại đã cho phát một lần thì phát tiếp được
   let done=false;const fail=e=>{if(done||me!==seq||(e&&e.name==='AbortError'))return;done=true;alt&&alt()};
-  AU.onerror=()=>fail();AU.src=src;const p=AU.play();if(p&&p.catch)p.catch(fail);
+  AU.onended=null;AU.onerror=()=>fail();AU.src=src;const p=AU.play();if(p&&p.catch)p.catch(fail);
 }
 window.GIONG={setup:f=>{tok=f},want,play,stop,has:w=>!!(file(w)||have.get(norm(w))),file,pre:ws=>ws.forEach(w=>{const f=file(w);if(f)fetch(f).catch(()=>{})})};
 })();
